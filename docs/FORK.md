@@ -57,6 +57,7 @@ waiting to happen the next time upstream is merged.
 | `common/.../config/Config.java` | Default command label `bolomap` | The rebrand |
 | `common/.../config/Messages.java` | The six user-visible strings that said squaremap | The rebrand |
 | `web/index.html` | Page metadata | The rebrand |
+| `gradle/libs.versions.toml`, `fabric/build.gradle.kts` | A `minecraftDependency` range, `>=26.4 <26.5`, declared in place of the exact compile version | Upstream declares the exact version it compiled against, which makes Fabric refuse the jar on the 26.4 server this fork exists for |
 
 ## Why the build is staged, and not run in place
 
@@ -218,3 +219,39 @@ order of fifteen minutes of rendering, not hours.
 
 The update checker contacted upstream's GitHub again on this run, as it did on
 the first.
+
+## Third verified run — on Minecraft 26.4, the version the server actually runs
+
+The live server's own log says `Loading Minecraft 26.4 with Fabric Loader
+0.20.1`, so 26.4 is the target, not 26.4.1. Upstream declares the exact
+compile version in the mod metadata, which would have made Fabric refuse the
+jar. `gradle/libs.versions.toml` now carries a separate `minecraftDependency`
+entry, `>=26.4 <26.5`, and `fabric/build.gradle.kts` declares that instead.
+Fabric's own parser was checked against the three candidate versions before the
+change: the space-separated form is an AND, it accepts 26.4 and 26.4.1 and
+rejects 26.5.
+
+The two libraries bundled inside the jar were checked for the same trap.
+`adventure-platform-fabric` asks for `~26.4`, which is the same range, and
+`fabric-permissions-api` asks for `>=26.1`. Neither blocks 26.4.
+
+Proven on 30 December 2026 on a second throwaway server, this one Minecraft
+**26.4** with Fabric Loader 0.20.1 and `fabric-api-0.169.4+26.4` — the exact
+Fabric API build the live server runs — and a second, untouched extraction of
+the same world and `squaremap` directory from the same backup:
+
+- Fabric accepted the mod and the server reached `Done (0.501s)!` with no
+  errors and no mixin failures, despite the jar being compiled against 26.4.1.
+- The internal web server came up on the configured port 25567 and served the
+  index page, `tiles/settings.json` and a tile, all 200.
+- `squaremap radiusrender minecraft:overworld 500` rendered the same 3,969
+  chunks in four seconds, about 990 chunks/sec.
+- **All sixteen tiles it produced are byte-identical to the ones the 26.4.1 run
+  produced from the same world.** One jar genuinely serves both versions.
+- The map opened in a browser and showed the island exactly as the 26.4.1 run
+  did. All 960 original tiles were still present.
+
+The jar is still named `bolomap-fabric-mc26.4.1-…` because the name is built
+from the compile version, which is a separate thing from the range it runs on.
+Renaming it would need `productionJarName` to take the range instead, and the
+name has no effect on loading.
