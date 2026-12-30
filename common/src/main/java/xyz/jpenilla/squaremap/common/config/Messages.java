@@ -80,7 +80,7 @@ public final class Messages {
     public static final String COMMAND_HELP_MESSAGE_PREFIX = "command.message.help.";
 
     @MessageKey(COMMAND_HELP_MESSAGE_PREFIX + MinecraftHelp.MESSAGE_HELP_TITLE)
-    public static ComponentMessage COMMAND_HELP_MESSAGE_HELP_TITLE = new ComponentMessage("squaremap command help");
+    public static ComponentMessage COMMAND_HELP_MESSAGE_HELP_TITLE = new ComponentMessage("Bolomap command help");
     @MessageKey(COMMAND_HELP_MESSAGE_PREFIX + MinecraftHelp.MESSAGE_COMMAND)
     public static ComponentMessage COMMAND_HELP_MESSAGE_COMMAND = new ComponentMessage("Command");
     @MessageKey(COMMAND_HELP_MESSAGE_PREFIX + MinecraftHelp.MESSAGE_DESCRIPTION)
@@ -148,9 +148,9 @@ public final class Messages {
     public static ComponentMessage CLICK_TO_TOGGLE = new ComponentMessage("Click to toggle");
 
     @MessageKey("command.prefix")
-    public static ComponentMessage COMMAND_PREFIX = new ComponentMessage("<white>[<gradient:#C028FF:#5B00FF>squaremap</gradient>]</white> ");
+    public static ComponentMessage COMMAND_PREFIX = new ComponentMessage("<white>[<gradient:#C028FF:#5B00FF>Bolomap</gradient>]</white> ");
     @MessageKey("command.description.help")
-    public static ComponentMessage HELP_COMMAND_DESCRIPTION = new ComponentMessage("Get help for squaremap commands");
+    public static ComponentMessage HELP_COMMAND_DESCRIPTION = new ComponentMessage("Get help for Bolomap commands");
     @MessageKey("command.description.resetmap")
     public static ComponentMessage RESETMAP_COMMAND_DESCRIPTION = new ComponentMessage("Resets the map of a specified world");
     @MessageKey("command.description.confirm")
@@ -204,7 +204,7 @@ public final class Messages {
 
     // Web UI messages
     @MessageKey("ui.page-title")
-    public static String UI_TITLE = "squaremap - {world}";
+    public static String UI_TITLE = "Bolomap - {world}";
     @MessageKey("ui.coordinates")
     public static String UI_COORDINATES_HTML = "Coordinates<br/>{x}, {z}";
     @MessageKey("ui.sidebar.player-list")
@@ -259,13 +259,13 @@ public final class Messages {
     @MessageKey("log.update-checker.fetching-version-information")
     public static String UPDATE_CHECKER_FETCHING_VERSION_INFORMATION = "Fetching version information...";
     @MessageKey("log.update-checker.behind-branch")
-    public static String UPDATE_CHECKER_BEHIND_BRANCH = "squaremap is <behind> version(s) behind branch '<branch>'!";
+    public static String UPDATE_CHECKER_BEHIND_BRANCH = "Bolomap is <behind> version(s) behind branch '<branch>'!";
     @MessageKey("log.update-checker.download-dev-builds")
     public static String UPDATE_CHECKER_DOWNLOAD_DEV_BUILDS = "Download dev builds from <link>";
     @MessageKey("log.update-checker.unknown-commit")
     public static String UPDATE_CHECKER_UNKNOWN_COMMIT = "Unknown commit '<commit>', cannot check for updates.";
     @MessageKey("log.update-checker.behind-releases")
-    public static String UPDATE_CHECKER_BEHIND_RELEASES = "squaremap is <behind> version(s) out of date.";
+    public static String UPDATE_CHECKER_BEHIND_RELEASES = "Bolomap is <behind> version(s) out of date.";
     @MessageKey("log.update-checker.download-release")
     public static String UPDATE_CHECKER_DOWNLOAD_RELEASE = "Download the latest release (<latest>) from <link>";
 

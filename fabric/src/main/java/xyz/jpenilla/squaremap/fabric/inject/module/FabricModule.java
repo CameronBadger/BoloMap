@@ -39,13 +39,13 @@ public final class FabricModule extends AbstractModule {
 
         this.bind(Path.class)
             .annotatedWith(DataDirectory.class)
-            .toInstance(FabricLoader.getInstance().getGameDir().resolve("squaremap"));
+            .toInstance(FabricLoader.getInstance().getGameDir().resolve("bolomap"));
 
         this.bind(AbstractPlayerManager.class)
             .to(FabricPlayerManager.class);
 
         this.bind(ModContainer.class)
-            .toInstance(FabricLoader.getInstance().getModContainer("squaremap").orElseThrow());
+            .toInstance(FabricLoader.getInstance().getModContainer("bolomap").orElseThrow());
     }
 
     @Provides

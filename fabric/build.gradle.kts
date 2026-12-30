@@ -45,9 +45,13 @@ tasks.withType<net.fabricmc.loom.task.AbstractRunTask>().configureEach {
   }
 }
 
+base {
+  archivesName = "bolomap-fabric"
+}
+
 fabricModJson {
-  id = "squaremap"
-  name = "squaremap"
+  id = "bolomap"
+  name = "Bolomap"
   author("jmp")
   contact {
     homepage = githubUrl

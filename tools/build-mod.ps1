@@ -68,6 +68,15 @@ if ($NoStage) {
     }
     $buildDir = $StageDir
 
+    # A .git left behind by an earlier staging run is never refreshed, because /XD
+    # keeps /MIR from touching it. indra-git would then stamp the jar with a commit
+    # that is weeks out of date, so remove it and let -PcommitHash be the one source.
+    $stagedGit = Join-Path $StageDir '.git'
+    if (Test-Path -LiteralPath $stagedGit) {
+        Write-Host "Removing a stale .git from the staging folder"
+        Remove-Item -LiteralPath $stagedGit -Recurse -Force
+    }
+
     # The frontend task only runs `bun run build`; it does not install first, and
     # node_modules is deliberately not mirrored (it is far too slow over SMB).
     $webDir = Join-Path $StageDir 'web'

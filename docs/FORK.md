@@ -51,6 +51,12 @@ waiting to happen the next time upstream is merged.
 | File | Change | Why |
 |---|---|---|
 | `build-logic/src/main/kotlin/ext.kt` | `lastCommitHash()` and `currentBranch()` fall back to the `commitHash` and `branchName` Gradle properties, then to a placeholder, instead of failing | The build runs from a staged copy with no `.git`, and upstream aborts the whole build when indra-git finds no repository |
+| `gradle.properties` | Bolomap's own version and description | The fork versions independently of upstream |
+| `fabric/build.gradle.kts` | Mod id `bolomap`, mod name `Bolomap`, jar named `bolomap-fabric` | The rebrand |
+| `fabric/.../inject/module/FabricModule.java` | Data directory and mod-container lookup renamed to `bolomap` | Both were hardcoded strings, not derived from the mod id, so neither follows it automatically |
+| `common/.../config/Config.java` | Default command label `bolomap` | The rebrand |
+| `common/.../config/Messages.java` | The six user-visible strings that said squaremap | The rebrand |
+| `web/index.html` | Page metadata | The rebrand |
 
 ## Why the build is staged, and not run in place
 
@@ -87,3 +93,29 @@ One wrinkle worth knowing: the frontend task runs `bun run build` but never
 installs dependencies first, and `node_modules` is deliberately not mirrored to
 the staging folder because it is far too slow over SMB. `tools/build-mod.ps1`
 therefore runs `bun install` in the staged `web` directory before Gradle starts.
+
+## What the rebrand did and did not touch
+
+Bolomap renames what a player or an administrator can see, and nothing else.
+
+Renamed: the mod id and name, the data directory, the default command label, the
+jar file name, the project version, the browser page title, the chat prefix and
+the command help text.
+
+Deliberately NOT renamed: the Java package `xyz.jpenilla.squaremap`, the class
+names, the Gradle subproject names, the build-logic plugin ids, the mixin and
+access-widener file names, and the three `squaremap-*` jar manifest attributes.
+
+The reason is merge cost. Renaming the Java packages would change the path of
+almost every file in the project, and every future merge from upstream would
+then conflict on all of them. None of those names is visible to anyone using the
+map, so the only thing a deep rename would buy is tidiness, at the price of
+making upstream updates impractical. If that trade is ever worth making, it
+should be a deliberate decision to stop tracking upstream.
+
+> **Deploying over an existing squaremap install:** the data directory moved from
+> `<server>/squaremap/` to `<server>/bolomap/`. Rename that folder and the
+> existing tiles, config and markers carry over untouched. Nothing needs
+> converting; Bolomap reads and writes exactly the same files in the same layout
+> (`<data>/web/tiles/<world>/<zoom>/<x>_<z>.png`, with `settings.json` and
+> `markers.json` beside them).
