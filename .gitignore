@@ -123,3 +123,6 @@ build
 .gradle
 .kotlin/
 .wrangler/
+
+# Bolomap
+/docs/scratch/
