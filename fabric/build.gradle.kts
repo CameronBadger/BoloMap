@@ -65,7 +65,9 @@ fabricModJson {
   accessWidener = "squaremap-fabric.accesswidener"
   depends("fabric-api", "*")
   depends("fabricloader", ">=${libs.versions.fabricLoader.get()}")
-  depends("minecraft", libs.versions.minecraft.get())
+  // Bolomap: a range, not the exact compile version, so one build serves the whole
+  // 26.4 line. See minecraftDependency in gradle/libs.versions.toml.
+  depends("minecraft", libs.versions.minecraftDependency.get())
   depends("adventure-platform-fabric", ">=${libs.versions.adventurePlatformFabric.get()}")
   depends("fabric-permissions-api-v0", ">=${libs.versions.fabricPermissionsApi.get()}")
   recommends("moonrise", "*")

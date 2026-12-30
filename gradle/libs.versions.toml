@@ -9,6 +9,10 @@ resource-factory-neoforge = { id = "xyz.jpenilla.resource-factory-neoforge-conve
 
 [versions]
 minecraft = "26.4.1"
+# Bolomap: the Minecraft range the built mod declares it runs on, as opposed to the
+# version it is compiled against. Upstream declares the exact compile version, which
+# would refuse to load on the 26.4 server this fork exists for.
+minecraftDependency = ">=26.4 <26.5"
 checkerQual = "3.55.1"
 cloud = "2.1.0"
 cloudMinecraft = "2.0.1"
