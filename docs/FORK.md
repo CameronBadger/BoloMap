@@ -57,6 +57,7 @@ waiting to happen the next time upstream is merged.
 | `common/.../config/Config.java` | Default command label `bolomap` | The rebrand |
 | `common/.../config/Messages.java` | The six user-visible strings that said squaremap | The rebrand |
 | `web/index.html` | Page metadata | The rebrand |
+| `common/.../SquaremapCommon.java`, `common/.../config/Config.java` | `updateCheck()` does nothing, and the default for `update-checker` is now off | The checker asked upstream's GitHub about a commit that exists only in this fork, so it could never answer usefully, and it announced the fork on every startup |
 | `gradle/libs.versions.toml`, `fabric/build.gradle.kts` | A `minecraftDependency` range, `>=26.4 <26.5`, declared in place of the exact compile version | Upstream declares the exact version it compiled against, which makes Fabric refuse the jar on the 26.4 server this fork exists for |
 
 ## Why the build is staged, and not run in place

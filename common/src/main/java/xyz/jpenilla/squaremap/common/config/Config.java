@@ -77,7 +77,8 @@ public final class Config extends AbstractConfig {
 
     public static String LANGUAGE_FILE = "lang-en.yml";
     public static boolean DEBUG_MODE = false;
-    public static boolean UPDATE_CHECKER = true;
+    // Bolomap: off by default. See SquaremapCommon#updateCheck, which no longer acts on it.
+    public static boolean UPDATE_CHECKER = false;
     public static String WEB_ADDRESS = "http://localhost:8080";
 
     private static void baseSettings() {

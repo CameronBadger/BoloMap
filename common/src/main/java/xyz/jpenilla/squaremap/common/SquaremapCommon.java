@@ -19,11 +19,9 @@ import xyz.jpenilla.squaremap.common.config.ConfigManager;
 import xyz.jpenilla.squaremap.common.config.Messages;
 import xyz.jpenilla.squaremap.common.player.AbstractPlayerManager;
 import xyz.jpenilla.squaremap.common.render.scanning.BiomeColorTables;
-import xyz.jpenilla.squaremap.common.updatechecker.UpdateChecker;
 import xyz.jpenilla.squaremap.common.util.ReflectionUtil;
 import xyz.jpenilla.squaremap.common.util.SquaremapJarAccess;
 import xyz.jpenilla.squaremap.common.util.concurrent.GlobalBackgroundExecutor;
-import xyz.jpenilla.squaremap.common.util.concurrent.Threads;
 import xyz.jpenilla.squaremap.common.util.text.Components;
 import xyz.jpenilla.squaremap.common.web.WebJsonStore;
 import xyz.jpenilla.squaremap.common.web.httpd.EmbeddedWebServer;
@@ -119,10 +117,11 @@ public final class SquaremapCommon {
     }
 
     public void updateCheck() {
-        if (!Config.UPDATE_CHECKER) {
-            return;
-        }
-        Thread.ofVirtual().name(Threads.name("update-checker")).start(() -> new UpdateChecker(Logging.logger()).checkVersion());
+        // Bolomap: deliberately does nothing. The checker asked upstream's GitHub about a
+        // commit that only exists in this private fork, so it could never return a useful
+        // answer, and it announced the fork's existence every time the server started.
+        // The update-checker config key is still read, so existing config.yml files stay
+        // valid; it simply has no effect now.
     }
 
     private void setupApi() {
