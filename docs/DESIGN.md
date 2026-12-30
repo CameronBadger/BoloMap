@@ -126,8 +126,12 @@ already cost time on the mcMMO-Fabric mod:
 
 ## Open questions
 
-- Which worlds are actually live on the server, and which of them should be
-  published to the map at all.
+- Which of the five live worlds should be published to the map. Answered in
+  part on 30 December 2026 by reading a backup of the live server: the world
+  holds `overworld`, `the_nether`, `the_end`, `plots` and `battle`, all as
+  real dimensions under `<world>/dimensions/minecraft/`, created by the
+  `worlds` (`mc-worlds`) mod. Bolomap can map any of them once that mod is
+  loaded; what remains is a decision about which ones players should see.
 - Where Bolomap is served from, and under which hostname, given that the
   reverse proxy already fronts the game-server panel.
 - Whether existing map data should be carried over as-is or re-rendered from

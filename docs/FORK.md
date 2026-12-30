@@ -148,3 +148,73 @@ Two notes from that run, neither fatal:
 
 Still untested: upgrading a world that an older squaremap already rendered,
 which is the one case the port this is based on never covered.
+
+## Second verified run — against the real server's world
+
+Proven on 30 December 2026, on a copy of the live `mc-survival` server taken
+from the Pterodactyl backup of 30 December 06:06
+(`ec61a0f9-513e-423f-82d1-358134dcbcae.tar.gz` on the storage box's `backups`
+share). Extracted to `C:\Users\cameronbadger\bolomap-realworld\server`: the
+world `PERPETUAL World - Experimental` (4.4 GB, 842 region files across five
+dimensions) and the server's `squaremap` directory, renamed to `bolomap` and
+otherwise untouched. Run on Minecraft 26.4.1 / Fabric Loader 0.20.1 /
+Fabric API 0.170.1 with only Bolomap and Fabric API installed. The live
+server's own mods were deliberately left out.
+
+What the live install actually looks like, which matters for the deployment:
+
+- The server runs **Minecraft 26.4**, and `mods/` has **no map mod at all**.
+  The old `squaremap-fabric-mc26.3-1.4.0.jar` sits in `mods/26.3/`, the folder
+  of mods left behind at the 26.3 → 26.4 jump. The map has been dark since.
+- The existing map data is 960 tiles: 615 overworld, 199 end, 146 nether, plus
+  `settings.json`, `markers.json` and `players.json`.
+- The world holds five dimensions, not three: `overworld`, `the_nether`,
+  `the_end`, **`plots`** and **`battle`**, all under
+  `<world>/dimensions/minecraft/<name>/`. They come from the `worlds`
+  (`mc-worlds`) mod, which was not installed for this test, so only the three
+  vanilla dimensions loaded.
+
+Results:
+
+- The server reached `Done (0.593s)!` with the real world loaded, and Bolomap
+  started with no errors.
+- **No existing map data was lost or rewritten on startup.** All 960 tiles were
+  still present and byte-for-byte unchanged after the first run, as were
+  `settings.json` and `markers.json`.
+- Bolomap read the existing `config.yml` from the renamed folder: the internal
+  web server came up on the configured port 25567, not the default.
+- `squaremap radiusrender minecraft:overworld 500` rendered 3,969 chunks over
+  six regions in four seconds (~860 chunks/sec), rewriting 21 existing tiles in
+  place and adding none.
+- Running the same render a second time produced a byte-identical tile, so the
+  renderer is deterministic on this world.
+- The map served over HTTP and opened in a browser: the real island with its
+  builds, the carried-over spawn marker, the world border and player layers,
+  the coordinate readout, and the nether map from the old tiles.
+
+Three things carry over from the old install and need a decision before
+deployment:
+
+- **The jar will not load on the live server as it stands.** Its
+  `fabric.mod.json` declares `minecraft: "26.4.1"` exactly — upstream pins the
+  exact version at `fabric/build.gradle.kts:68` — and the server runs 26.4.
+  Either update the server to 26.4.1, or relax that line to a range and rebuild.
+- **The rebrand is invisible on an upgrade.** The old `config.yml` keeps
+  `main-command-label: squaremap`, so the command stays `/squaremap`, and the
+  generated `locale/lang-en.yml` keeps the old page title, chat prefix, help
+  title and update-checker strings. New defaults only apply to files that do
+  not already exist; the old files win. Delete `locale/lang-en.yml` to have it
+  regenerated, and edit the command label by hand.
+- **The re-rendered tiles do not match the old ones pixel for pixel.** Of the
+  16 tiles inside the rendered radius, every one changed size, the three
+  outermost zoom levels by 10–65%. The second render proved the new output is
+  stable, so the difference is between squaremap 1.4.0 on 26.3 and this build
+  on 26.4.1, not instability. A full re-render will therefore slightly change
+  how the whole map looks.
+
+A full re-render of the three vanilla dimensions means 727 region files
+(461 overworld, 186 end, 80 nether); at the rate measured above that is on the
+order of fifteen minutes of rendering, not hours.
+
+The update checker contacted upstream's GitHub again on this run, as it did on
+the first.
