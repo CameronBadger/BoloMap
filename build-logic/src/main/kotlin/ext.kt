@@ -19,8 +19,12 @@ val Project.releaseNotes: Provider<String>
 val Project.githubUrl: Provider<String>
   get() = providers.gradleProperty("githubUrl")
 
+// Bolomap: the build is run from a staged copy of the project, so indra-git cannot always
+// see a repository. Fall back to a property the build script supplies, then to a placeholder,
+// instead of failing the whole build over a manifest attribute.
 fun Project.lastCommitHash(): String = extensions.getByType<IndraGitExtension>().commit().orNull?.name?.substring(0, 7)
-  ?: error("Could not determine commit hash")
+  ?: providers.gradleProperty("commitHash").orNull?.takeIf { it.isNotBlank() }?.take(7)
+  ?: "unknown"
 
 fun Project.decorateVersion() {
   val versionString = version as String
@@ -43,7 +47,9 @@ fun Project.currentBranch(): String {
 
   val indraGit = extensions.getByType<IndraGitExtension>().takeIf { it.isPresent }
 
-  return indraGit?.branchName()?.orNull ?: "detached-head"
+  return indraGit?.branchName()?.orNull
+    ?: providers.gradleProperty("branchName").orNull?.takeIf { it.isNotBlank() }
+    ?: "detached-head"
 }
 
 fun Project.productionJarName(mcVer: Provider<String>): Provider<String> = extensions.getByType<BasePluginExtension>()
