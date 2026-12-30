@@ -119,3 +119,32 @@ should be a deliberate decision to stop tracking upstream.
 > converting; Bolomap reads and writes exactly the same files in the same layout
 > (`<data>/web/tiles/<world>/<zoom>/<x>_<z>.png`, with `settings.json` and
 > `markers.json` beside them).
+
+## First verified run
+
+Proven on 29 December 2026 on a throwaway local server (Minecraft 26.4.1,
+Fabric Loader 0.20.1, Fabric API 0.170.1+26.4.1, JDK 25), started by
+`tools/run-test-server.ps1`:
+
+- The server reached `Done (1.738s)!` with no errors.
+- Fabric listed `Mod 'Bolomap' (bolomap) 0.1.0-SNAPSHOT+7b3f68e`.
+- The data directory was created as `bolomap`, not `squaremap`, which is what
+  the rebrand needed to get right.
+- Tile folders appeared for the overworld, the nether and the end, and the
+  overworld rendered PNG tiles at four zoom levels.
+- The internal web server came up on `0.0.0.0:8080` and served the index page,
+  `tiles/settings.json` and a tile PNG, all with status 200.
+- The map opened in a browser titled `Bolomap - minecraft:overworld`, with the
+  rendered terrain, the zoom and layer controls and the coordinate readout.
+
+Two notes from that run, neither fatal:
+
+- Bolomap recommends the optional `moonrise` mod, which was not installed. It
+  is a recommendation, not a dependency.
+- The update checker contacts upstream's GitHub on startup and logs
+  `Unknown commit '7b3f68e', cannot check for updates`. For a private fork this
+  is pointless network traffic and it tells upstream that a fork exists, so it
+  is worth switching off.
+
+Still untested: upgrading a world that an older squaremap already rendered,
+which is the one case the port this is based on never covered.
