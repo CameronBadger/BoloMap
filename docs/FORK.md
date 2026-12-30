@@ -256,3 +256,15 @@ The jar is still named `bolomap-fabric-mc26.4.1-…` because the name is built
 from the compile version, which is a separate thing from the range it runs on.
 Renaming it would need `productionJarName` to take the range instead, and the
 name has no effect on loading.
+
+## Update checking, switched off
+
+Done on 30 December 2026. `SquaremapCommon#updateCheck` is now an empty method
+and `Config.UPDATE_CHECKER` defaults to false. The config key is still read, so
+an existing `config.yml` stays valid; it simply has no effect.
+
+Verified on the 26.4 test server described above, whose carried-over `config.yml`
+still says `update-checker: true`: the run's log contains no update-checker line
+of any kind, where every previous run logged `Fetching version information...`
+followed by `Unknown commit ..., cannot check for updates`. A render after
+startup still completed normally.
