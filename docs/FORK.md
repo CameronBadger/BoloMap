@@ -688,9 +688,72 @@ because the check follows the command's source rather than the entity that
 `execute as` substitutes. Proving it needs a real client connected as a
 non-operator. The node names above are what to grant.
 
+### Editing a pin, and labels
+
+Three additions on 31 December 2026, after the first pass.
+
+| Command | What it does |
+|---|---|
+| `pin addat <world> <x> <y> <z> <icon> <name...>` | places one at given coordinates; the console can use it |
+| `pin move <name...>` | moves one to where the player stands |
+| `pin icon <icon> <name...>` | changes which icon it draws |
+| `pin rename <pin> <new name...>` | renames it, keeping its place in the list |
+| `pin label <name...>` | shows or hides its name on the map itself |
+
+Each of the editing commands also has an `in <world>` form, for the console
+and for a player who is somewhere else.
+
+**The grammar rule**: a pin's name is the last argument of every command and
+is read greedily, so it may contain spaces without quoting, and everything
+else comes before it. Renaming is the one command that needs two names, so
+there the existing pin is a single quoted word and the new name is greedy.
+
+Editing someone else's pin needs `bolomap.command.pin.edit.others`, the same
+split as removing. The console owns nothing and may edit anything; a pin it
+places records its owner as "the console".
+
+### Labels: a name shown on the map
+
+A labelled pin shows its name beside the icon all the time, which is what a
+town wants and a waypoint does not. Leaflet can do that with a permanent
+tooltip, but squaremap had no way to ask for one, so three small changes were
+needed:
+
+| File | Change |
+|---|---|
+| `api/.../marker/MarkerOptions.java` | a `hoverTooltipPermanent` option, with its builder setter |
+| `common/.../web/MarkerJsonSerializer.java` | writes `tooltip_permanent` beside `tooltip` |
+| `web/src/js/util/Markers.js`, `web/src/css/styles.css` | binds the tooltip with `permanent`, and a `marker-label` class that strips the bubble down to outlined white text |
+
+`MarkerOptions` is public API, so this is the one change in this fork that
+widens it. It is additive - a marker that does not ask for a permanent tooltip
+behaves exactly as before - but a merge will conflict there, in the
+constructor, the builder, `equals` and `hashCode`.
+
+### Verified run, 31 December 2026
+
+On the 26.4 throwaway server, with Carpet installed temporarily for a player
+in world and removed afterwards:
+
+- A `pins.json` written before the label field existed loaded unchanged, with
+  the field defaulting to off.
+- `addat` placed a pin from the console, recorded as owned by the console.
+- `move`, `icon`, `rename` and `label` each worked and were written to disk;
+  renaming kept the pin's position in the list.
+- Labelled pins showed their names on the map as outlined white text, and
+  unlabelled ones showed nothing until hovered.
+- A rename onto a taken name, an unknown icon, an unknown pin, and `move` from
+  the console each gave their own message.
+- No errors in any run.
+
+> The shipping jar differs from the one these runs used by one message string:
+> the "only a player can run it" wording, which previously said "add one" even
+> when the command was `move`. The release jar was booted and that message
+> checked; nothing else changed.
+
 ### Not built yet
 
-- Placing a pin at given coordinates from the console, rather than only where
-  a player stands.
-- Editing a pin: renaming, moving, or changing its icon.
-- Pins that are shapes or areas rather than points.
+- Pins that are shapes or areas rather than points: a town boundary, a road,
+  a border.
+- A description on a pin, beyond its name.
+- Removing or editing a pin from the map page rather than in game.

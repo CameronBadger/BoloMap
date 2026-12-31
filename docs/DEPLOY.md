@@ -253,3 +253,37 @@ About 24 pixels square works well.
 
 Pins are kept in `bolomap/data/<world>/pins.json` and written the moment one
 changes, so they survive a restart or a crash.
+
+### Editing pins, and names on the map
+
+```
+/bolomap pin move Riverside
+```
+
+```
+/bolomap pin icon temple Riverside
+```
+
+```
+/bolomap pin rename Riverside Riverside Town
+```
+
+```
+/bolomap pin label Riverside
+```
+
+`label` switches the name between always visible on the map and visible only
+when you point at it — a town wants a label, a waypoint usually does not.
+
+From the console, or from another world, put `in <world>` after the command:
+`/bolomap pin label in minecraft:plots Riverside`. To place one at exact
+coordinates: `/bolomap pin addat minecraft:plots 120 64 -80 monument Obelisk`.
+
+> **Note:** A pin's name is always the last thing you type and may contain
+> spaces without quotes. Renaming is the exception, because it needs two
+> names: quote the existing one if it has spaces.
+
+| Extra node | Who |
+|---|---|
+| `bolomap.command.pin.edit` | anyone who may move, rename, re-icon or label their own pins |
+| `bolomap.command.pin.edit.others` | moderators, to edit anyone's |
