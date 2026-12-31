@@ -151,6 +151,11 @@ public final class RenderPlan {
             return this.renderChunks.cardinality();
         }
 
+        // Bolomap: the chunks this region draws in full, for the drawn chunk record.
+        BitSet fullChunks() {
+            return (BitSet) this.renderChunks.clone();
+        }
+
         boolean completed() {
             return this.completed;
         }

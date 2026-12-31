@@ -148,3 +148,38 @@ on the map whenever somebody is in one, and from Bolomap's build of
 30 December they stay in the world list after the mod unloads them, until the
 server restarts. That behaviour is `settings.remember-unloaded-worlds`, on by
 default.
+
+## The browser tab still saying squaremap
+
+Two separate things sit behind that tab: the little icon and the words.
+
+The icon comes from the web directory, which Bolomap re-extracts on every
+startup. Updating the jar and restarting replaces it; a hard refresh in the
+browser (Ctrl-Shift-R) is needed because the map's web server sends no
+`Cache-Control` header.
+
+The words come from `bolomap/locale/lang-en.yml`, which is extracted once and
+then left alone so that edits to it survive updates. The live server's copy was
+written before the rebrand, so it still holds `page-title: squaremap - {world}`.
+Either edit that one line, or delete the file and restart - it is regenerated
+from the current defaults. A `reload` will not do it: the old wording has
+already been read into memory and is written straight back out.
+
+The same applies to `command-label` in `bolomap/config.yml`, which is why the
+command is still `/squaremap` rather than `/bolomap` on the live server.
+
+## Drawing terrain that predates the map
+
+Until now the map only drew a chunk when a block in it changed or when the
+server generated it fresh. Anything that already existed when Bolomap was
+installed had to be drawn by hand with `fullrender` or `radiusrender`.
+
+From this build the map keeps a record of what it has drawn, and queues any
+chunk it has never drawn the first time the server loads it. Nothing to turn
+on: it is on by default, and paced by the existing background render limits.
+
+> Expect a one-time catch-up after the update. The record starts empty, so each
+> chunk is drawn once more the first time it loads, then never again.
+
+To switch it off, set `draw-undrawn-chunks-on-load: false` under
+`map.render.background` for the world, and reload.

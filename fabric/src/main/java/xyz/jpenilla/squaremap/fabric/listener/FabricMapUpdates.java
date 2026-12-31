@@ -33,6 +33,10 @@ public final class FabricMapUpdates {
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
             if (generated) {
                 this.markChunk(level, chunk.getPos());
+            } else {
+                // Bolomap: a chunk read from disk. The map draws it if it never has, which is
+                // how terrain that predates the map reaches the map without a manual render.
+                this.chunkLoaded(level, chunk.getPos());
             }
         });
 
@@ -69,6 +73,11 @@ public final class FabricMapUpdates {
         if (pos.getY() >= height - 10) {
             this.markChunk(level, new ChunkCoordinate(pos.getX() >> 4, pos.getZ() >> 4));
         }
+    }
+
+    private void chunkLoaded(final ServerLevel level, final ChunkPos chunk) {
+        final ChunkCoordinate coord = new ChunkCoordinate(chunk.x(), chunk.z());
+        this.worldManager.getWorldIfEnabled(level).ifPresent(world -> world.chunkLoaded(coord));
     }
 
     private void markChunk(final ServerLevel level, final ChunkPos chunk) {

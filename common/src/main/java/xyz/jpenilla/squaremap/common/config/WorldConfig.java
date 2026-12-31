@@ -67,6 +67,10 @@ public final class WorldConfig extends AbstractWorldConfig<Config> {
         this.ZOOM_EXTRA = this.getInt("map.zoom.extra", this.ZOOM_EXTRA);
     }
 
+    // Bolomap: draw a chunk the first time the server loads it when the map has never drawn it.
+    // This is what gets terrain that predates the map onto it without a manual full render.
+    public boolean DRAW_UNDRAWN_CHUNKS_ON_LOAD = true;
+
     public RenderConfig FULL_RENDER;
     public RenderConfig RADIUS_RENDER;
     public BackgroundRenderConfig BACKGROUND_RENDER;
@@ -77,6 +81,7 @@ public final class WorldConfig extends AbstractWorldConfig<Config> {
         this.RADIUS_RENDER = new RenderConfig(this, "map.render.radius");
         this.BACKGROUND_RENDER = new BackgroundRenderConfig(this);
         this.IMAGE_SAVING = new ImageSavingConfig(this);
+        this.DRAW_UNDRAWN_CHUNKS_ON_LOAD = this.getBoolean("map.render.background.draw-undrawn-chunks-on-load", this.DRAW_UNDRAWN_CHUNKS_ON_LOAD);
     }
 
     public boolean PLAYER_TRACKER_ENABLED = true;

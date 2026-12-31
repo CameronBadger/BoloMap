@@ -63,6 +63,9 @@ waiting to happen the next time upstream is merged.
 | `web/src/js/UIClock.js` | New file | The readout itself |
 | `web/src/js/Squaremap.js`, `web/src/js/types.ts`, `web/src/css/styles.css` | The readout wired in: one import, one field, one line in `tick()`, one in `init()`, its types and its styles | Small insertions in files upstream also edits |
 | `common/.../web/WebSettingsPublisher.java`, `common/.../config/Config.java` | A world the server has unloaded keeps its place in the web page's world list, unless `remember-unloaded-worlds` is off | Worlds that only load while somebody is in them otherwise appear and disappear from the map |
+| `web/public/favicon.ico`, `tools/make-favicon.py` | A new address-bar icon, and the script that draws it | The old one was squaremap's |
+| `common/.../world/DrawnChunks.java` | New file | The record of which chunks the map has drawn |
+| `common/.../world/MapWorldInternal.java`, `common/.../render/RenderJob.java`, `common/.../render/RenderPlan.java`, `common/.../config/WorldConfig.java`, `fabric/.../listener/FabricMapUpdates.java` | A chunk the map has never drawn is queued the first time the server loads it, unless `draw-undrawn-chunks-on-load` is off | Terrain that predates the map otherwise needs a manual full or radius render |
 
 ## Why the build is staged, and not run in place
 
@@ -414,3 +417,76 @@ the live world that has all five dimensions:
   worlds were listed from boot and three of them reported live clocks.
 - No errors in any of those runs, beyond the known `mc-worlds` game-rule
   complaint that comes of the test server having had the mod removed earlier.
+
+## Terrain that predates the map
+
+Upstream queues a chunk for the background render in two cases only: a block in
+it changed, or the server has just generated it. A chunk that already existed
+when the map was installed is in neither case, so it never reaches the map on
+its own - the only way to draw it is a manual `fullrender` or `radiusrender`.
+That is the restriction this change removes.
+
+### How it works
+
+Each world keeps a record, `bolomap/data/<world>/drawn_chunks.bin`, of the
+chunks the map has actually drawn. It is one bit per chunk grouped by region,
+so a fully drawn region costs 128 bytes: a 600-region world is about 80 KB.
+
+- A render records a region's chunks as drawn once it has queued that region's
+  image for saving. That covers full, radius and background renders alike.
+- The Fabric chunk-load listener now reports every chunk the server loads, not
+  only the ones it just generated. A chunk the record does not hold is queued
+  for the background render exactly as an edited chunk is.
+- The record is written at most once every thirty seconds while renders are
+  running, and again when the world shuts down.
+
+The existing background-render limits still apply, so the catch-up is paced
+rather than a burst: `max-chunks-per-interval` chunks every `interval-seconds`.
+Chunks outside a world's visibility limit are skipped, as they always were.
+
+The switch is `map.render.background.draw-undrawn-chunks-on-load`, per world,
+default on. With it off the record is not even loaded, and the map behaves as
+upstream does.
+
+### What to expect on a server that already has a map
+
+The record starts empty, so the first time each chunk loads after the update
+the map draws it once, even though a tile for it already exists. That is a
+one-time cost spread over the background render, it only touches terrain that
+players actually visit, and it leaves the map more current than it was. After
+that the record holds those chunks and nothing is drawn twice.
+
+If the server is killed rather than stopped, the record loses up to thirty
+seconds of entries and those chunks are drawn once more. Nothing is lost
+beyond the wasted work.
+
+### Verified run, 31 December 2026
+
+On the 26.4 throwaway server, with `mc-worlds` 2.3.8 and a copy of the live
+world, using the jar built from this change. The plots world's tiles were
+deleted first, so it had region files on disk and nothing drawn.
+
+- Forcing 121 plots chunks to load drew 16 tiles with no render command given,
+  and created the record.
+- Restarting with the record in place redrew nothing: every tile kept its
+  timestamp.
+- Forcing a second, untouched area to load drew it too, and the record grew.
+- Deleting the record and restarting, so the same 421 force-loaded chunks were
+  read from disk rather than generated, redrew 26 tiles across twelve regions
+  and rebuilt the record. Those chunks could only have come from disk, which is
+  what the upstream listener ignores.
+- Restarting once more drew nothing at all.
+- With `draw-undrawn-chunks-on-load` off, chunks read from disk were ignored
+  and the record was not written.
+- No errors in any of those runs.
+
+## The page title on a server that already runs Bolomap
+
+The locale file is extracted once and never overwritten, so a server installed
+before a message changed keeps the old wording. That is why an updated server
+still showed `squaremap - <world>` in the browser tab.
+
+Deleting `bolomap/locale/lang-en.yml` and restarting regenerates it from the
+current defaults. A `reload` is not enough: the message fields are static, the
+old file has already been read into them, and the regenerated file is written
+from those same fields.

@@ -265,6 +265,8 @@ public final class RenderJob {
             throw new InterruptedException("Render cancelled");
         }
         this.world.saveImage(image);
+        // Bolomap: the region's chunks are drawn, so they no longer count as never drawn.
+        this.world.chunksDrawn(work.coordinate(), work.fullChunks());
     }
 
     private int renderColumn(final List<RenderPlan.ChunkWork> column, final RegionImage image) throws InterruptedException, ExecutionException {

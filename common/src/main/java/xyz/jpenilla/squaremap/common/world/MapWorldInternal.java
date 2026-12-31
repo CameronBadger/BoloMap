@@ -7,12 +7,14 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.LevelData;
@@ -30,6 +32,7 @@ import xyz.jpenilla.squaremap.common.config.ConfigManager;
 import xyz.jpenilla.squaremap.common.config.WorldAdvanced;
 import xyz.jpenilla.squaremap.common.config.WorldConfig;
 import xyz.jpenilla.squaremap.common.coordinate.ChunkCoordinate;
+import xyz.jpenilla.squaremap.common.coordinate.RegionCoordinate;
 import xyz.jpenilla.squaremap.common.render.RenderFactory;
 import xyz.jpenilla.squaremap.common.render.RenderScheduler;
 import xyz.jpenilla.squaremap.common.render.output.RegionImage;
@@ -62,6 +65,9 @@ public abstract class MapWorldInternal implements MapWorld {
     private final SnapshotRequests snapshotRequests = new SnapshotRequests(1);
     private final RenderScheduler renderScheduler;
     private final Set<ChunkCoordinate> modifiedChunks = ConcurrentHashMap.newKeySet();
+    // Bolomap: which chunks the map has drawn, so chunks that predate the map can be found.
+    private final @Nullable DrawnChunks drawnChunks;
+    private volatile boolean drawnChunksSaveScheduled;
     private final BlockColors blockColors;
     private final BiomeColorTables biomeColorTables;
     private final VisibilityLimitImpl visibilityLimit;
@@ -101,6 +107,11 @@ public abstract class MapWorldInternal implements MapWorld {
         this.visibilityLimit.load(this.config().VISIBILITY_LIMITS);
 
         this.deserializeDirtyChunks();
+
+        // Bolomap: only kept when the map is allowed to draw chunks it has never drawn.
+        this.drawnChunks = this.worldConfig.BACKGROUND_RENDER.enabled && this.worldConfig.DRAW_UNDRAWN_CHUNKS_ON_LOAD
+            ? DrawnChunks.load(this.dataPath.resolve(DrawnChunks.FILE_NAME))
+            : null;
 
         this.renderScheduler = RenderScheduler.create(this, renderFactory);
     }
@@ -202,6 +213,52 @@ public abstract class MapWorldInternal implements MapWorld {
         this.modifiedChunks.add(coord);
     }
 
+    /**
+     * Bolomap: called when the server loads a chunk, whether or not it just generated it.
+     *
+     * <p>Queues the chunk for the background render when the map has no record of ever having
+     * drawn it. That covers terrain that already existed when the map was installed, which
+     * upstream leaves to a manual full or radius render.</p>
+     *
+     * @param coord the chunk
+     */
+    public void chunkLoaded(final ChunkCoordinate coord) {
+        final @Nullable DrawnChunks drawn = this.drawnChunks;
+        if (drawn == null || drawn.drawn(coord)) {
+            return;
+        }
+        this.chunkModified(coord);
+    }
+
+    /**
+     * Bolomap: records a region's chunks as drawn, once a render has queued its image for saving.
+     *
+     * @param region the region
+     * @param chunks the chunks drawn in full, indexed as the render plan indexes them
+     */
+    public void chunksDrawn(final RegionCoordinate region, final BitSet chunks) {
+        final @Nullable DrawnChunks drawn = this.drawnChunks;
+        if (drawn == null || !drawn.markDrawn(region, chunks)) {
+            return;
+        }
+        this.scheduleDrawnChunksSave();
+    }
+
+    // Writes at most once every 30 seconds, so a long render does not rewrite the file per region.
+    private void scheduleDrawnChunksSave() {
+        if (this.drawnChunksSaveScheduled) {
+            return;
+        }
+        this.drawnChunksSaveScheduled = true;
+        this.backgroundExecutor.schedule(() -> {
+            this.drawnChunksSaveScheduled = false;
+            final @Nullable DrawnChunks drawn = this.drawnChunks;
+            if (drawn != null) {
+                drawn.save();
+            }
+        }, 30, TimeUnit.SECONDS);
+    }
+
     public boolean hasModifiedChunks() {
         return !this.modifiedChunks.isEmpty();
     }
@@ -222,6 +279,9 @@ public abstract class MapWorldInternal implements MapWorld {
         }
         this.renderScheduler.shutdown();
         this.regionImageSaveQueue.shutdown();
+        if (this.drawnChunks != null) {
+            this.drawnChunks.save();
+        }
         this.tileChangeLog.close();
         this.backgroundExecutor.shutdown();
         this.serializeDirtyChunks();
