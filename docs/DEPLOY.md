@@ -93,3 +93,20 @@ The jar that went on is in `dist/`, renamed to the Minecraft line it declares:
 
 It is byte-for-byte the jar `tools/build-mod.ps1` produced from commit
 `e62cac8`, which `fabric/build/libs` still holds under its build-time name.
+
+## Updating an installed Bolomap
+
+Once Bolomap is on a server, a new build is a jar swap and nothing else:
+
+1. Stop the server.
+2. Delete the old `bolomap-fabric-*.jar` from `mods/` and upload the new one.
+   Two of them in `mods/` at once will not load.
+3. Start the server.
+
+The data directory, the tiles and `config.yml` all stay as they are. New config
+keys are added to `config.yml` with their defaults on the first start, so the
+file never needs editing by hand; existing settings are left alone. The web
+page is refreshed from inside the jar automatically, as long as
+`web-directory.auto-update` is still on, which it is by default.
+
+To roll back, put the previous jar from `dist/` back the same way.
