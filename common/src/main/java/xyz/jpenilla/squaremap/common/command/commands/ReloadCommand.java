@@ -30,7 +30,7 @@ public final class ReloadCommand extends SquaremapCommand {
         this.commands.registerSubcommand(builder ->
             builder.literal("reload")
                 .commandDescription(richDescription(Messages.RELOAD_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.reload")
+                .permission(permission("command.reload"))
                 .handler(this::execute));
     }
 

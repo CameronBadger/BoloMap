@@ -17,6 +17,7 @@ import xyz.jpenilla.squaremap.common.command.Commands;
 import xyz.jpenilla.squaremap.common.config.Config;
 import xyz.jpenilla.squaremap.common.config.ConfigManager;
 import xyz.jpenilla.squaremap.common.config.Messages;
+import xyz.jpenilla.squaremap.common.pin.PinIcons;
 import xyz.jpenilla.squaremap.common.player.AbstractPlayerManager;
 import xyz.jpenilla.squaremap.common.render.scanning.BiomeColorTables;
 import xyz.jpenilla.squaremap.common.util.ReflectionUtil;
@@ -133,6 +134,10 @@ public final class SquaremapCommon {
         } catch (final IOException ex) {
             Logging.logger().warn("Failed to register spawn icon", ex);
         }
+
+        // Bolomap: the icon library the pin commands offer, read from the web directory that
+        // start() has just refreshed, so a PNG dropped in there is picked up on a restart.
+        PinIcons.register(this.directories.webDirectory(), api.iconRegistry());
 
         final Method register = ReflectionUtil.needMethod(SquaremapProvider.class, List.of("register"), Squaremap.class);
         ReflectionUtil.invokeOrThrow(register, null, api);

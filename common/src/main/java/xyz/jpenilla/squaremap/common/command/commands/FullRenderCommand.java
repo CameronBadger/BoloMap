@@ -29,7 +29,7 @@ public final class FullRenderCommand extends SquaremapCommand {
             builder.literal("fullrender")
                 .optional("world", mapWorldParser(), richDescription(Messages.OPTIONAL_WORLD_ARGUMENT_DESCRIPTION))
                 .commandDescription(richDescription(Messages.FULLRENDER_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.fullrender")
+                .permission(permission("command.fullrender"))
                 .handler(this::executeFullRender));
     }
 

@@ -39,7 +39,7 @@ public final class ProgressLoggingCommand extends SquaremapCommand {
     public void register() {
         final Command.Builder<Commander> progressLogging = this.commands.rootBuilder()
             .literal("progresslogging")
-            .permission("squaremap.command.progresslogging");
+            .permission(permission("command.progresslogging"));
 
         this.commands.register(progressLogging
             .commandDescription(richDescription(Messages.PROGRESSLOGGING_COMMAND_DESCRIPTION))

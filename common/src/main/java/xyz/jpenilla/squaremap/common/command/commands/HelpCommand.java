@@ -46,7 +46,7 @@ public final class HelpCommand extends SquaremapCommand {
             builder.literal("help")
                 .commandDescription(richDescription(Messages.HELP_COMMAND_DESCRIPTION))
                 .argument(this.helpQueryArgument)
-                .permission("squaremap.command.help")
+                .permission(permission("command.help"))
                 .handler(this::executeHelp));
     }
 

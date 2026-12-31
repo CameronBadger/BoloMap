@@ -39,7 +39,7 @@ public final class RadiusRenderCommand extends SquaremapCommand {
                 .required("radius", integerParser(1))
                 .optional("center", this.platformCommands.columnPosParser(), richDescription(Messages.OPTIONAL_CENTER_ARGUMENT_DESCRIPTION))
                 .commandDescription(richDescription(Messages.RADIUSRENDER_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.radiusrender")
+                .permission(permission("command.radiusrender"))
                 .handler(this::executeRadiusRender));
     }
 

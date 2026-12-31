@@ -28,7 +28,7 @@ public final class CancelRenderCommand extends SquaremapCommand {
             builder.literal("cancelrender")
                 .optional("world", mapWorldParser(), richDescription(Messages.OPTIONAL_WORLD_ARGUMENT_DESCRIPTION))
                 .commandDescription(richDescription(Messages.CANCEL_RENDER_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.cancelrender")
+                .permission(permission("command.cancelrender"))
                 .handler(this::executeCancelRender));
     }
 

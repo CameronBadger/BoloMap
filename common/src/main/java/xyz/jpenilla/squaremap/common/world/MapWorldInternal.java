@@ -41,6 +41,8 @@ import xyz.jpenilla.squaremap.common.render.RenderScheduler;
 import xyz.jpenilla.squaremap.common.render.output.RegionImage;
 import xyz.jpenilla.squaremap.common.render.output.RegionImageSaveQueue;
 import xyz.jpenilla.squaremap.common.render.scanning.BiomeColorTables;
+import xyz.jpenilla.squaremap.common.pin.Pin;
+import xyz.jpenilla.squaremap.common.pin.PinStore;
 import xyz.jpenilla.squaremap.common.render.scanning.BlockColors;
 import xyz.jpenilla.squaremap.common.util.FileUtil;
 import xyz.jpenilla.squaremap.common.util.Json;
@@ -49,6 +51,7 @@ import xyz.jpenilla.squaremap.common.util.concurrent.Threads;
 import xyz.jpenilla.squaremap.common.visibilitylimit.VisibilityLimitImpl;
 import xyz.jpenilla.squaremap.common.web.TileChangeLog;
 import xyz.jpenilla.squaremap.common.web.WebJsonStore;
+import xyz.jpenilla.squaremap.common.world.layer.PinLayer;
 import xyz.jpenilla.squaremap.common.world.layer.SpawnIconLayer;
 import xyz.jpenilla.squaremap.common.world.layer.WorldBorderLayer;
 
@@ -71,6 +74,8 @@ public abstract class MapWorldInternal implements MapWorld {
     // Bolomap: which chunks the map has drawn, so chunks that predate the map can be found.
     private final @Nullable DrawnChunks drawnChunks;
     private volatile boolean drawnChunksSaveScheduled;
+    // Bolomap: the pins players have placed in this world.
+    private final PinStore pins;
     private final BlockColors blockColors;
     private final BiomeColorTables biomeColorTables;
     private final VisibilityLimitImpl visibilityLimit;
@@ -104,6 +109,12 @@ public abstract class MapWorldInternal implements MapWorld {
         }
         if (this.config().WORLDBORDER_MARKER_ENABLED) {
             this.layerRegistry().register(WorldBorderLayer.KEY, new WorldBorderLayer(this));
+        }
+
+        // Bolomap: load the pins before the layer that draws them is registered.
+        this.pins = PinStore.load(this.dataPath.resolve(PinStore.FILE_NAME));
+        if (this.config().PINS_ENABLED) {
+            this.layerRegistry().register(PinLayer.KEY, new PinLayer(this.pins, this.worldConfig));
         }
 
         this.visibilityLimit = new VisibilityLimitImpl(this);
@@ -225,6 +236,44 @@ public abstract class MapWorldInternal implements MapWorld {
      *
      * @param coord the chunk
      */
+    /**
+     * Bolomap: this world's pins.
+     *
+     * @return the store
+     */
+    public PinStore pins() {
+        return this.pins;
+    }
+
+    /**
+     * Bolomap: adds a pin and writes the world's pins to disk at once, so a crash cannot lose
+     * one a player has just been told was saved.
+     *
+     * @param pin the pin
+     * @return false if the world already has a pin of that name
+     */
+    public boolean addPin(final Pin pin) {
+        if (!this.pins.add(pin)) {
+            return false;
+        }
+        this.backgroundExecutor.execute(this.pins::save);
+        return true;
+    }
+
+    /**
+     * Bolomap: removes a pin by name and writes the world's pins to disk at once.
+     *
+     * @param name the name, case ignored
+     * @return the pin removed, or null if there was none
+     */
+    public @Nullable Pin removePin(final String name) {
+        final @Nullable Pin removed = this.pins.remove(name);
+        if (removed != null) {
+            this.backgroundExecutor.execute(this.pins::save);
+        }
+        return removed;
+    }
+
     public void chunkLoaded(final ChunkCoordinate coord) {
         final @Nullable DrawnChunks drawn = this.drawnChunks;
         if (drawn == null || drawn.drawn(coord)) {
@@ -321,6 +370,9 @@ public abstract class MapWorldInternal implements MapWorld {
     }
 
     public void shutdown() {
+        if (this.layerRegistry().hasEntry(PinLayer.KEY)) {
+            this.layerRegistry().unregister(PinLayer.KEY);
+        }
         if (this.layerRegistry().hasEntry(SpawnIconLayer.KEY)) {
             this.layerRegistry().unregister(SpawnIconLayer.KEY);
         }
@@ -332,6 +384,7 @@ public abstract class MapWorldInternal implements MapWorld {
         if (this.drawnChunks != null) {
             this.drawnChunks.save();
         }
+        this.pins.save();
         this.tileChangeLog.close();
         this.backgroundExecutor.shutdown();
         this.serializeDirtyChunks();

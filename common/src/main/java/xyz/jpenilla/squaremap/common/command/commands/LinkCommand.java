@@ -29,7 +29,7 @@ public final class LinkCommand extends SquaremapCommand {
         this.commands.registerSubcommand(builder ->
             builder.literal("link")
                 .commandDescription(richDescription(Messages.LINK_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.link")
+                .permission(permission("command.link"))
                 .handler(this::showLink));
     }
 

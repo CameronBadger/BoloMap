@@ -22,6 +22,7 @@ import xyz.jpenilla.squaremap.common.command.commands.LinkCommand;
 import xyz.jpenilla.squaremap.common.command.commands.PauseRenderCommand;
 import xyz.jpenilla.squaremap.common.command.commands.ProgressLoggingCommand;
 import xyz.jpenilla.squaremap.common.command.commands.RadiusRenderCommand;
+import xyz.jpenilla.squaremap.common.command.commands.PinCommands;
 import xyz.jpenilla.squaremap.common.command.commands.RedrawCommand;
 import xyz.jpenilla.squaremap.common.command.commands.ReloadCommand;
 import xyz.jpenilla.squaremap.common.command.commands.ResetMapCommand;
@@ -78,6 +79,7 @@ public final class Commands {
             ProgressLoggingCommand.class,
             RadiusRenderCommand.class,
             RedrawCommand.class,
+            PinCommands.class,
             HideShowCommands.class,
             LinkCommand.class
         );

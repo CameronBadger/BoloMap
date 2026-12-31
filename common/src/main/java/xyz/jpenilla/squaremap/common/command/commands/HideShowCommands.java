@@ -37,25 +37,25 @@ public final class HideShowCommands extends SquaremapCommand {
         this.commands.registerSubcommand(builder ->
             builder.literal("hide")
                 .commandDescription(richDescription(Messages.HIDE_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.hide")
+                .permission(permission("command.hide"))
                 .handler(this::executeHide));
         this.commands.registerSubcommand(builder ->
             builder.literal("hide")
                 .required("player", this.platformCommands.singlePlayerSelectorParser(), richDescription(Messages.OPTIONAL_PLAYER_ARGUMENT_DESCRIPTION))
                 .commandDescription(richDescription(Messages.HIDE_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.hide.others")
+                .permission(permission("command.hide.others"))
                 .handler(this::executeHide));
 
         this.commands.registerSubcommand(builder ->
             builder.literal("show")
                 .commandDescription(richDescription(Messages.SHOW_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.show")
+                .permission(permission("command.show"))
                 .handler(this::executeShow));
         this.commands.registerSubcommand(builder ->
             builder.literal("show")
                 .required("player", this.platformCommands.singlePlayerSelectorParser(), richDescription(Messages.OPTIONAL_PLAYER_ARGUMENT_DESCRIPTION))
                 .commandDescription(richDescription(Messages.SHOW_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.show.others")
+                .permission(permission("command.show.others"))
                 .handler(this::executeShow));
     }
 

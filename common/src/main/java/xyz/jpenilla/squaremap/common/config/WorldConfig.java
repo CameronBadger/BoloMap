@@ -127,6 +127,23 @@ public final class WorldConfig extends AbstractWorldConfig<Config> {
         this.TIME_AND_WEATHER_SHOW_WEATHER = this.getBoolean("time-and-weather.show-weather", this.TIME_AND_WEATHER_SHOW_WEATHER);
     }
 
+    // Bolomap: the pins players place, drawn as their own layer on the web page.
+    public boolean PINS_ENABLED = true;
+    public boolean PINS_SHOW_CONTROLS = true;
+    public boolean PINS_DEFAULT_HIDDEN = false;
+    public int PINS_LAYER_PRIORITY = 1;
+    public int PINS_Z_INDEX = 1;
+    public int PINS_ICON_SIZE = 20;
+
+    private void pinSettings() {
+        this.PINS_ENABLED = this.getBoolean("pins.enabled", this.PINS_ENABLED);
+        this.PINS_SHOW_CONTROLS = this.getBoolean("pins.show-controls", this.PINS_SHOW_CONTROLS);
+        this.PINS_DEFAULT_HIDDEN = this.getBoolean("pins.default-hidden", this.PINS_DEFAULT_HIDDEN);
+        this.PINS_LAYER_PRIORITY = this.getInt("pins.layer-priority", this.PINS_LAYER_PRIORITY);
+        this.PINS_Z_INDEX = this.getInt("pins.z-index", this.PINS_Z_INDEX);
+        this.PINS_ICON_SIZE = this.getInt("pins.icon-size", this.PINS_ICON_SIZE);
+    }
+
     public int MARKER_API_UPDATE_INTERVAL_SECONDS = 5;
 
     private void markerSettings() {

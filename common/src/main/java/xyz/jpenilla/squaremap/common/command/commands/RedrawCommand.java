@@ -36,7 +36,7 @@ public final class RedrawCommand extends SquaremapCommand {
             builder.literal("redraw")
                 .optional("world", mapWorldParser(), richDescription(Messages.OPTIONAL_WORLD_ARGUMENT_DESCRIPTION))
                 .commandDescription(richDescription(Messages.REDRAW_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.redraw")
+                .permission(permission("command.redraw"))
                 .handler(this::executeRedraw));
     }
 

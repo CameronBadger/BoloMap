@@ -49,7 +49,7 @@ public final class ResetMapCommand extends SquaremapCommand {
                 .required("world", levelParser())
                 .commandDescription(richDescription(Messages.RESETMAP_COMMAND_DESCRIPTION))
                 .meta(ConfirmationManager.META_CONFIRMATION_REQUIRED, true)
-                .permission("squaremap.command.resetmap")
+                .permission(permission("command.resetmap"))
                 .handler(this::executeResetMap));
     }
 

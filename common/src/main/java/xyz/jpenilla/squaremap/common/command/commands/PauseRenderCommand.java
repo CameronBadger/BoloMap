@@ -28,7 +28,7 @@ public final class PauseRenderCommand extends SquaremapCommand {
             builder.literal("pauserender")
                 .optional("world", mapWorldParser(), richDescription(Messages.OPTIONAL_WORLD_ARGUMENT_DESCRIPTION))
                 .commandDescription(richDescription(Messages.PAUSE_RENDER_COMMAND_DESCRIPTION))
-                .permission("squaremap.command.pauserender")
+                .permission(permission("command.pauserender"))
                 .handler(this::executePauseRender));
     }
 
