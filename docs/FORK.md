@@ -583,3 +583,114 @@ Deleting `bolomap/locale/lang-en.yml` and restarting regenerates it from the
 current defaults. A `reload` is not enough: the message fields are static, the
 old file has already been read into them, and the regenerated file is written
 from those same fields.
+
+## Pins
+
+Phase 3's first half: the places players put on the map themselves. A pin is a
+named point with an icon, placed where the player stands, drawn as its own
+toggleable layer on the web page.
+
+### The commands
+
+| Command | Who | What it does |
+|---|---|---|
+| `pin add <icon> <name...>` | a player | pins where they stand |
+| `pin remove <name...>` | a player | removes one in the world they are in |
+| `pin remove in <world> <name...>` | anyone, console included | removes one anywhere |
+| `pin list [world]` | anyone | lists a world's pins |
+| `pin icons` | anyone | lists the icons available |
+
+The name is a greedy argument, so a world cannot follow it. That is why
+removing from the console has the `in` spelling rather than a trailing world.
+A pin named starting with the word `in` can still be removed by the long form.
+
+### Storage
+
+`bolomap/data/<world>/pins.json`, a plain list, written as soon as a pin is
+added or removed rather than only at shutdown, so a crash cannot lose a pin a
+player has just been told was saved. A world with no pins has no file.
+
+A pin's name is unique within a world with case ignored, which is what makes
+it usable as the way to name one in a command. The record holds the name, the
+icon, the block position, the owner's uuid and name, and when it was placed.
+
+### The icon library
+
+Every PNG in the web directory's `images/pin` folder is an icon, named after
+its file. Twelve ship with the mod and are drawn by `tools/make-pin-icons.py`
+rather than being opaque binaries. The folder is refreshed from the jar on
+startup like the rest of the web files, and any extra PNG dropped in there is
+registered as well, so a server can extend the library without a code change.
+
+A pin whose icon has gone from the library is skipped rather than drawn as a
+broken image, and it stays in the file so putting the icon back restores it.
+
+### Ownership and permissions
+
+A pin records who placed it. Removing someone else's needs
+`bolomap.command.pin.remove.others`; without it a player may only remove their
+own. The console owns nothing and may remove anything.
+
+| Node | Allows |
+|---|---|
+| `bolomap.command.pin.add` | placing a pin |
+| `bolomap.command.pin.remove` | removing one's own |
+| `bolomap.command.pin.remove.others` | removing anyone's |
+| `bolomap.command.pin.list` | `pin list` and `pin icons` |
+
+### Why names are safe in both places
+
+A pin name is player input that reaches two places. In chat it goes through
+`Components.placeholder`, which is MiniMessage's *unparsed* placeholder, so a
+name cannot be read as formatting. On the web page it is escaped by
+`PinLayer`, which also escapes a name read from a hand-edited `pins.json`.
+Only control characters are refused when a pin is made, so ordinary
+punctuation - apostrophes above all - works in a place name.
+
+### Permission nodes, renamed
+
+Every command's node is now `bolomap.*`. squaremap's node for the same command
+is accepted as well, through `SquaremapCommand#permission`, so a LuckPerms
+setup written before the rename keeps working and nothing that was granted
+stops working.
+
+Cloud evaluates an `anyOf` permission by testing each node in turn and
+allowing as soon as one passes - confirmed by reading
+`CommandManager#testPermission`'s bytecode, not assumed - so the compound is
+never handed to the permissions mod as a single nonsense node.
+
+### Verified run, 31 December 2026
+
+On the 26.4 throwaway server, with Carpet installed temporarily so a fake
+player could stand in the world, and removed afterwards:
+
+- Twelve icons registered at startup and written into the web directory.
+- `pin add` placed pins; the icon, position and owner were right in chat, in
+  `pins.json` and in the markers the page is served.
+- The pins drew on the map with their own icons, in their own toggleable
+  "Pins" layer, and clicking one showed its name, position and owner.
+- An unknown icon, a duplicate name, a missing pin and an unknown world each
+  gave their own message.
+- `pin remove in <world> <name>` worked from the console; plain `pin remove`
+  from the console says to name the world.
+- Pins survived a restart.
+- A name of `<img src=x onerror=alert(1)>` reached the page as escaped text,
+  not as markup. Apostrophes, ampersands and quotes in names worked and were
+  escaped.
+- No errors in any run.
+
+### What is not verified here
+
+Whether a player who lacks a node is actually refused. The test server can
+only be driven over RCON, which is always operator level, so every permission
+check passes whatever LuckPerms says; installing LuckPerms did not change that,
+because the check follows the command's source rather than the entity that
+`execute as` substitutes. Proving it needs a real client connected as a
+non-operator. The node names above are what to grant.
+
+### Not built yet
+
+- Placing a pin at given coordinates from the console, rather than only where
+  a player stands.
+- Editing a pin: renaming, moving, or changing its icon.
+- Pins that are shapes or areas rather than points.

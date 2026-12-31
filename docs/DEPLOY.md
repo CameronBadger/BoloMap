@@ -218,3 +218,38 @@ there or not.
 > **Warning:** On a large, well-travelled world this queues a great deal of
 > work. It is paced by the background render rather than run all at once, but
 > the server will be drawing tiles for a while.
+
+## Pins
+
+Players can now put named places on the map themselves. Nothing to set up: the
+icons ship with the mod and the layer appears on its own.
+
+```
+/bolomap pin add town Riverside
+/bolomap pin list
+/bolomap pin icons
+/bolomap pin remove Riverside
+```
+
+From the console, name the world: `/bolomap pin remove in minecraft:plots Riverside`.
+
+Twelve icons ship with it - base, danger, farm, mine, monument, pin, portal,
+rail, shop, temple, town, treasure. To add your own, drop a PNG into
+`bolomap/web/images/pin` and restart; the file's name becomes the icon's name.
+About 24 pixels square works well.
+
+### Permissions to grant in LuckPerms
+
+| Node | Who should have it |
+|---|---|
+| `bolomap.command.pin.add` | anyone you trust to mark the map |
+| `bolomap.command.pin.remove` | the same people; it only removes their own |
+| `bolomap.command.pin.list` | everyone, including `pin icons` |
+| `bolomap.command.pin.remove.others` | moderators only |
+
+> **Warning:** Every node is now `bolomap.*` rather than `squaremap.*`. The old
+> names still work, so nothing you have already granted breaks, but new grants
+> should use the new names.
+
+Pins are kept in `bolomap/data/<world>/pins.json` and written the moment one
+changes, so they survive a restart or a crash.

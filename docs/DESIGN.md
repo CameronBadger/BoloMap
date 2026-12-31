@@ -105,6 +105,11 @@ lands.
 2. **Time and weather.** The two small UI additions. *Done 30 December 2026,
    built and verified on a throwaway server; not yet deployed.*
 3. **Markers.** Commands, persistence, icon library, labels, LuckPerms nodes.
+   *Pins done 31 December 2026: `/bolomap pin add|remove|list|icons`, per-world
+   JSON storage, a twelve-icon library extendable by dropping in a PNG, owner
+   tracking and `bolomap.command.pin.*` nodes; built and verified on a throwaway
+   server, not yet deployed. Still to come: placing a pin at given coordinates,
+   editing one, and markers that are shapes rather than points.*
 4. **Isometric.** The second renderer and tile set.
 5. **Version tracking.** A documented, repeatable procedure for each new
    Minecraft release.
