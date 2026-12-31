@@ -17,8 +17,9 @@ compiled against.
 
 | File | Minecraft | Built from | Status |
 | --- | --- | --- | --- |
-| `bolomap-fabric-mc26.4-0.1.0+76e78bb.jar` | `>=26.4 <26.5` | `76e78bb` | adds the clock and weather readout; tested on a throwaway server, **not deployed** |
-| `bolomap-fabric-mc26.4-0.1.0+e62cac8.jar` | `>=26.4 <26.5` | `e62cac8` | running on the survival server since 2026-12-30 |
+| `bolomap-fabric-mc26.4-0.1.0+832a0a8.jar` | `>=26.4 <26.5` | `832a0a8` | keeps an unloaded world in the map's world list; tested on a throwaway server, **not deployed** |
+| `bolomap-fabric-mc26.4-0.1.0+76e78bb.jar` | `>=26.4 <26.5` | `76e78bb` | the clock and weather readout; running on the survival server since 2026-12-30 |
+| `bolomap-fabric-mc26.4-0.1.0+e62cac8.jar` | `>=26.4 <26.5` | `e62cac8` | the first build that ran on the survival server; kept to roll back to |
 
 ## How a build gets here
 
