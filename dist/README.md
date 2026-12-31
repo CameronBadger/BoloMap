@@ -17,6 +17,7 @@ compiled against.
 
 | File | Minecraft | Built from | Status |
 | --- | --- | --- | --- |
+| `bolomap-fabric-mc26.4-0.1.0+76e78bb.jar` | `>=26.4 <26.5` | `76e78bb` | adds the clock and weather readout; tested on a throwaway server, **not deployed** |
 | `bolomap-fabric-mc26.4-0.1.0+e62cac8.jar` | `>=26.4 <26.5` | `e62cac8` | running on the survival server since 2026-12-30 |
 
 ## How a build gets here
