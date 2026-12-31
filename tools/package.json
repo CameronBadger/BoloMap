@@ -1,0 +1,13 @@
+{
+  "name": "bolomap-tools",
+  "private": true,
+  "description": "Icon tooling for Bolomap. Not part of the mod build.",
+  "type": "module",
+  "scripts": {
+    "icons": "node pin-icons.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "lucide-static": "^1.98.0"
+  }
+}

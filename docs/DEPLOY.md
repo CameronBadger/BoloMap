@@ -233,10 +233,15 @@ icons ship with the mod and the layer appears on its own.
 
 From the console, name the world: `/bolomap pin remove in minecraft:plots Riverside`.
 
-Twenty-six icons ship with it, drawn from the Lucide icon set: anchor, arena,
+Twenty-seven icons ship with it, drawn from the Lucide icon set: anchor, arena,
 base, camp, castle, compass, danger, farm, fishing, flag, forest, grave, mine,
-monument, mountain, pin, port, portal, rail, shop, spawnpoint, temple, town,
-treasure, warehouse, waypoint. To add your own, drop a PNG into
+monument, mountain, pin, port, portal, rail, shop, spawnpoint, temple, tower,
+town, treasure, warehouse, waypoint. `tools/pin-icons-sheet.png` shows them all.
+
+Adding one is a single command; see `tools/README.md`. It can also write
+straight into a running server's `bolomap/web/images/pin`, which survives a
+restart, so a new icon needs no mod rebuild to try. To add your own by hand,
+drop a PNG into
 `bolomap/web/images/pin` and restart; the file's name becomes the icon's name.
 About 48 pixels square works well, since the map draws them at 20.
 

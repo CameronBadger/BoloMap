@@ -128,3 +128,7 @@ build
 /docs/scratch/
 # Bolomap: finished builds live here, but are too big to version
 /dist/*.jar
+
+# Bolomap: the icon tooling installs here; it is not part of the mod build
+/tools/node_modules/
+/tools/package-lock.json

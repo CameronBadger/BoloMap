@@ -632,10 +632,12 @@ icon readable over terrain where a thin outline alone would vanish.
 
 | Thing | Where |
 |---|---|
-| The Lucide SVGs actually used | `tools/lucide/icons`, 26 files |
+| Which Lucide icon and colour each pin icon uses | `tools/pin-icons.json` |
+| The Lucide SVGs actually used | `tools/lucide/icons` |
 | Lucide's licence | `tools/lucide/LICENSE`, and a comment in each SVG |
-| The generator | `tools/make-pin-icons.mjs` |
+| The tool | `tools/pin-icons.mjs`, with `tools/README.md` |
 | What it writes | `web/public/images/pin/*.png`, 48 pixels square |
+| A labelled picture of the set | `tools/pin-icons-sheet.png` |
 
 Only the icons the library uses are vendored, rather than Lucide's two and a
 half thousand. The PNGs are committed, so a build needs neither Node nor
@@ -646,15 +648,31 @@ committed PNGs byte for byte, which was checked.
 They are written at 48 pixels and drawn at `pins.icon-size`, 20 by default, so
 they stay sharp on a high density screen.
 
-To change the set, put the Lucide SVG in `tools/lucide/icons`, add a line to
-the table at the top of the generator naming the pin icon and its badge
-colour, and run it. An icon's name in the table is its name in commands.
+Adding one is a single command, which fetches the Lucide SVG, records it with
+a colour nothing else is using, and redraws the set:
+
+```
+cd tools && npm install        # once
+node pin-icons.mjs search light
+node pin-icons.mjs add lighthouse lamp
+```
+
+`search`, `list`, `remove`, `build` and `sheet` go with it; `tools/README.md`
+has the rest. Lucide's icons are fetched from unpkg when `lucide-static` is
+not installed, so the only thing that must be installed is the renderer.
+`build --out <dir>` writes somewhere else instead - a running server's
+`bolomap/web/images/pin`, say, which the server reads on its next start and
+never prunes, so an icon can be added without rebuilding the mod.
+
+An icon's name in the table is its name in commands, and a pin stores that
+name, so renaming or removing an icon leaves pins that use it undrawn until
+it comes back. Prefer adding.
 
 ### The icons
 
 anchor, arena, base, camp, castle, compass, danger, farm, fishing, flag,
 forest, grave, mine, monument, mountain, pin, port, portal, rail, shop,
-spawnpoint, temple, town, treasure, warehouse, waypoint.
+spawnpoint, temple, tower, town, treasure, warehouse, waypoint.
 
 The twelve that existed before keep their names and colours, so pins already
 placed were unaffected by the change of artwork.
