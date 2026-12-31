@@ -49,6 +49,11 @@ public final class Messages {
     public static ComponentMessage RENDER_NOT_IN_PROGRESS = new ComponentMessage("<red>No renders running for <world>");
     @MessageKey("cancelled-render")
     public static ComponentMessage CANCELLED_RENDER = new ComponentMessage("<green>Render cancelled for <world>");
+    // Bolomap: the redraw command
+    @MessageKey("redraw-started")
+    public static ComponentMessage REDRAW_STARTED = new ComponentMessage("<green><world> will be drawn again as its chunks load. <chunks> loaded chunk(s) queued now.");
+    @MessageKey("redraw-not-enabled")
+    public static ComponentMessage REDRAW_NOT_ENABLED = new ComponentMessage("<red>Drawing chunks as they load is switched off for <world>. Set map.render.background.draw-undrawn-chunks-on-load to true, or use fullrender.");
     @MessageKey("successfully-reset-map")
     public static ComponentMessage SUCCESSFULLY_RESET_MAP = new ComponentMessage("<green>Successfully reset map for <world>");
     @MessageKey("paused-renders")
@@ -151,6 +156,8 @@ public final class Messages {
     public static ComponentMessage COMMAND_PREFIX = new ComponentMessage("<white>[<gradient:#C028FF:#5B00FF>Bolomap</gradient>]</white> ");
     @MessageKey("command.description.help")
     public static ComponentMessage HELP_COMMAND_DESCRIPTION = new ComponentMessage("Get help for Bolomap commands");
+    @MessageKey("command.description.redraw")
+    public static ComponentMessage REDRAW_COMMAND_DESCRIPTION = new ComponentMessage("Draws a world again as its chunks load, without deleting the map");
     @MessageKey("command.description.resetmap")
     public static ComponentMessage RESETMAP_COMMAND_DESCRIPTION = new ComponentMessage("Resets the map of a specified world");
     @MessageKey("command.description.confirm")

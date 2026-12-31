@@ -183,3 +183,24 @@ on: it is on by default, and paced by the existing background render limits.
 
 To switch it off, set `draw-undrawn-chunks-on-load: false` under
 `map.render.background` for the world, and reload.
+
+## Redrawing a world without a full render
+
+`/squaremap redraw [world]` tells the map to forget what it has drawn of a
+world, so the whole thing is drawn again as the server loads it. Nothing is
+deleted and the map stays usable throughout - each tile is replaced only when
+its ground is reached.
+
+Use it instead of `fullrender` when the map has gone stale and there is no
+hurry; use `fullrender` when every corner must be current whether anyone goes
+there or not.
+
+- The world argument is required from the console, optional in game.
+- It also queues the ground around anyone standing in that world, so they see
+  it refresh within about a background cycle rather than having to walk away.
+- It refuses if `draw-undrawn-chunks-on-load` is off for that world, and says
+  so.
+
+> **Warning:** On a large, well-travelled world this queues a great deal of
+> work. It is paced by the background render rather than run all at once, but
+> the server will be drawing tiles for a while.

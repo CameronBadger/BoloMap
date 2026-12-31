@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.BitSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.storage.LevelData;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -257,6 +260,53 @@ public abstract class MapWorldInternal implements MapWorld {
                 drawn.save();
             }
         }, 30, TimeUnit.SECONDS);
+    }
+
+    /**
+     * Bolomap: forgets which chunks the map has drawn, so the world is drawn again as the
+     * server loads it. The record is written out at once, so a crash cannot undo the command.
+     *
+     * @return the number of regions forgotten, or -1 if this world does not keep a record
+     */
+    public int forgetDrawnChunks() {
+        final @Nullable DrawnChunks drawn = this.drawnChunks;
+        if (drawn == null) {
+            return -1;
+        }
+        final int regions = drawn.clear();
+        this.backgroundExecutor.execute(drawn::save);
+        return regions;
+    }
+
+    /**
+     * Bolomap: queues the chunks loaded around the world's players for the background render.
+     *
+     * <p>Chunks already loaded do not announce themselves again, so without this a player
+     * standing still would see nothing change after forgetting the record.</p>
+     *
+     * @return the number of chunks queued
+     */
+    public int queueLoadedChunksAroundPlayers() {
+        if (!this.config().BACKGROUND_RENDER.enabled) {
+            return 0;
+        }
+        final int reach = this.level.getServer().getPlayerList().getViewDistance() + 1;
+        final Set<ChunkCoordinate> queued = new HashSet<>();
+        for (final ServerPlayer player : this.level.players()) {
+            final ChunkPos centre = player.chunkPosition();
+            for (int x = centre.x() - reach; x <= centre.x() + reach; x++) {
+                for (int z = centre.z() - reach; z <= centre.z() + reach; z++) {
+                    final ChunkCoordinate coord = new ChunkCoordinate(x, z);
+                    if (!queued.contains(coord)
+                        && this.level.getChunkSource().hasChunk(x, z)
+                        && this.visibilityLimit.shouldRenderChunk(coord)) {
+                        this.modifiedChunks.add(coord);
+                        queued.add(coord);
+                    }
+                }
+            }
+        }
+        return queued.size();
     }
 
     public boolean hasModifiedChunks() {

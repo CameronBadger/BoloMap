@@ -103,6 +103,20 @@ public final class DrawnChunks {
         return changed;
     }
 
+    /**
+     * Forgets every chunk the record holds, so each one counts as never drawn again.
+     *
+     * @return the number of regions the record held
+     */
+    public synchronized int clear() {
+        final int regions = this.regions.size();
+        if (regions > 0) {
+            this.regions.clear();
+            this.dirty = true;
+        }
+        return regions;
+    }
+
     public synchronized boolean dirty() {
         return this.dirty;
     }

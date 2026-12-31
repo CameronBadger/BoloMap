@@ -65,6 +65,8 @@ waiting to happen the next time upstream is merged.
 | `common/.../web/WebSettingsPublisher.java`, `common/.../config/Config.java` | A world the server has unloaded keeps its place in the web page's world list, unless `remember-unloaded-worlds` is off | Worlds that only load while somebody is in them otherwise appear and disappear from the map |
 | `web/public/favicon.ico`, `tools/make-favicon.py` | A new address-bar icon, and the script that draws it | The old one was squaremap's |
 | `common/.../world/DrawnChunks.java` | New file | The record of which chunks the map has drawn |
+| `common/.../command/commands/RedrawCommand.java` | New file | The `redraw` command |
+| `common/.../command/Commands.java`, `common/.../config/Messages.java` | `RedrawCommand` registered, and its three messages | Small insertions in files upstream also edits |
 | `common/.../world/MapWorldInternal.java`, `common/.../render/RenderJob.java`, `common/.../render/RenderPlan.java`, `common/.../config/WorldConfig.java`, `fabric/.../listener/FabricMapUpdates.java` | A chunk the map has never drawn is queued the first time the server loads it, unless `draw-undrawn-chunks-on-load` is off | Terrain that predates the map otherwise needs a manual full or radius render |
 
 ## Why the build is staged, and not run in place
@@ -478,6 +480,47 @@ deleted first, so it had region files on disk and nothing drawn.
 - Restarting once more drew nothing at all.
 - With `draw-undrawn-chunks-on-load` off, chunks read from disk were ignored
   and the record was not written.
+- No errors in any of those runs.
+
+### The redraw command
+
+`/bolomap redraw [world]` forgets the record for a world, so the whole world is
+drawn again as the server loads it. It is the gradual counterpart of
+`fullrender`:
+
+| | `fullrender` | `redraw` |
+|---|---|---|
+| Work | one long job, every region on disk | spread over the background render |
+| Scope | everything, whether anyone goes there or not | only what actually loads |
+| Existing tiles | kept until overwritten | kept until overwritten |
+| Blocks other renders | yes | no |
+
+Chunks already loaded do not announce themselves again, so the command also
+queues the chunks around each player in that world - view distance plus one,
+loaded ones only - and those redraw within a background cycle rather than
+waiting for somebody to walk away and back.
+
+It refuses, with a message saying so, when
+`draw-undrawn-chunks-on-load` is off for that world: there is no record to
+forget, and nothing would happen. The permission node is
+`squaremap.command.redraw`, and the world argument is optional for a player and
+required from the console, as the other render commands are.
+
+### Verified run, 31 December 2026
+
+On the 26.4 throwaway server, with the plots world already fully drawn:
+
+- The command appears in `/squaremap help` and clears the record to its
+  12-byte header at once, rather than waiting for the periodic write.
+- After a restart all 26 plots tiles were drawn again and the record was
+  rebuilt to exactly its former size.
+- With a Carpet fake player standing in the world, the command reported 361
+  loaded chunks queued - nineteen squared, view distance 8 plus one - and 16
+  tiles around it redrew within forty seconds, with no restart.
+- From the console with no world: "You must specify the world when running this
+  command from console". With an unknown world: "No such world".
+- With `draw-undrawn-chunks-on-load` off: the refusal message, and the record
+  left untouched.
 - No errors in any of those runs.
 
 ## The page title on a server that already runs Bolomap
