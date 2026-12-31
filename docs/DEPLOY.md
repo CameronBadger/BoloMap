@@ -53,8 +53,12 @@ both 26.4 and 26.4.1 against a copy of this very world.
 
 ## Two things to expect
 
-- **`plots` and `battle` will appear on the map.** They are real dimensions in
-  the save, so Bolomap maps them like any other. To hide one, add this to
+- **`plots` and `battle` will NOT appear on the map on their own.** This was
+  written the other way round at first, and that was wrong. They are real
+  dimensions in the save, but the Worlds mod only loads one while a player is
+  in it, and a world the server has not loaded is not on the map. See
+  "Putting the plots and battle worlds on the map" below for the two steps
+  that fix it. Once they are on the map, to hide one add this to
   `bolomap/config.yml` and restart:
 
   ```yaml
@@ -110,3 +114,37 @@ page is refreshed from inside the jar automatically, as long as
 `web-directory.auto-update` is still on, which it is by default.
 
 To roll back, put the previous jar from `dist/` back the same way.
+
+## Putting the plots and battle worlds on the map
+
+These two worlds belong to the Worlds mod (`mc-worlds`), which loads a world
+when a player walks into it and unloads it about a minute after the last one
+leaves. An unloaded world is not on the map at all, which is why neither has
+ever appeared.
+
+Two steps, both run on the server, neither needing a Bolomap change:
+
+1. **Make them load with the server.** From the console, or from chat with the
+   console's permissions:
+
+       execute in minecraft:plots run worlds settings loadOnStartup true
+       execute in minecraft:battle run worlds settings loadOnStartup true
+
+   Standing in the world and running `/worlds settings loadOnStartup true` does
+   the same thing. Check it with `/worlds list loaded` after the next restart.
+
+2. **Draw them once.** A world that has never been rendered is listed but
+   blank - the tile folder is created empty. Per world:
+
+       /bolomap fullrender minecraft:plots
+       /bolomap fullrender minecraft:battle
+
+   `plots` is 71 region files and `battle` 44, against the overworld's 461, so
+   both are quick by comparison. A bounded `radiusrender` works too if you only
+   want the built-up part.
+
+If you would rather not keep them loaded all the time, they will still appear
+on the map whenever somebody is in one, and from Bolomap's build of
+30 December they stay in the world list after the mod unloads them, until the
+server restarts. That behaviour is `settings.remember-unloaded-worlds`, on by
+default.

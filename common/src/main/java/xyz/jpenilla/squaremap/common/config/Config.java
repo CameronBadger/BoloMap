@@ -80,12 +80,16 @@ public final class Config extends AbstractConfig {
     // Bolomap: off by default. See SquaremapCommon#updateCheck, which no longer acts on it.
     public static boolean UPDATE_CHECKER = false;
     public static String WEB_ADDRESS = "http://localhost:8080";
+    // Bolomap: keep a world in the web page's world list after the server unloads it, so a
+    // world that is only loaded while someone is in it does not come and go from the map.
+    public static boolean REMEMBER_UNLOADED_WORLDS = true;
 
     private static void baseSettings() {
         LANGUAGE_FILE = config.getString("settings.language-file", LANGUAGE_FILE);
         DEBUG_MODE = config.getBoolean("settings.debug-mode", DEBUG_MODE);
         UPDATE_CHECKER = config.getBoolean("settings.update-checker", UPDATE_CHECKER);
         WEB_ADDRESS = config.getString("settings.web-address", WEB_ADDRESS);
+        REMEMBER_UNLOADED_WORLDS = config.getBoolean("settings.remember-unloaded-worlds", REMEMBER_UNLOADED_WORLDS);
     }
 
     public static String WEB_DIR = "web";

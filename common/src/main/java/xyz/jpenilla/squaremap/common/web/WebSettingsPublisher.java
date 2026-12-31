@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -34,6 +35,8 @@ public final class WebSettingsPublisher implements Runnable {
     private final SquaremapDirectories directories;
     private final GlobalBackgroundExecutor executor;
     private @MonotonicNonNull Map<WorldIdentifier, ChangingData> lastUpdate = null;
+    // Bolomap: every world this server has published since it started, by web name
+    private final Map<String, Map<String, Object>> seenWorlds = new LinkedHashMap<>();
 
     @Inject
     private WebSettingsPublisher(
@@ -59,7 +62,7 @@ public final class WebSettingsPublisher implements Runnable {
             this.lastUpdate = new HashMap<>();
         }
 
-        List<Object> worlds = new ArrayList<>();
+        final Map<String, Map<String, Object>> worldsByName = new LinkedHashMap<>();
 
         this.worldManager.worlds().forEach(mapWorld -> {
             this.lastUpdate.put(mapWorld.identifier(), ChangingData.snapshot(mapWorld));
@@ -79,8 +82,23 @@ public final class WebSettingsPublisher implements Runnable {
             //worldsList.put("type", world.getEnvironment().name().toLowerCase());
             worldsList.put("type", environment(level));
             worldsList.put("order", worldConfig.MAP_ORDER);
-            worlds.add(worldsList);
+            worldsByName.put(WorldIdentifiers.webName(level), worldsList);
         });
+
+        // Bolomap: a world the server has unloaded - the Worlds mod drops one a minute after
+        // the last player leaves it - keeps its place in the list, so it does not disappear
+        // from the map and reappear when somebody walks back in. Its tiles are files on disk
+        // and stay readable; only the live parts, players and markers, stop moving. This is
+        // remembered for as long as the server runs and no longer, so a world that is really
+        // gone is forgotten at the next restart.
+        if (Config.REMEMBER_UNLOADED_WORLDS) {
+            this.seenWorlds.putAll(worldsByName);
+            this.seenWorlds.forEach(worldsByName::putIfAbsent);
+        } else {
+            this.seenWorlds.clear();
+        }
+
+        final List<Object> worlds = new ArrayList<>(worldsByName.values());
 
         final Map<String, Object> ui = new HashMap<>();
         ui.put("title", Messages.UI_TITLE);

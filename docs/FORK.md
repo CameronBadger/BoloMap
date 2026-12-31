@@ -62,6 +62,7 @@ waiting to happen the next time upstream is merged.
 | `common/.../web/PlayerDataPublisher.java`, `common/.../web/WebSettingsPublisher.java`, `common/.../config/Config.java`, `common/.../config/WorldConfig.java`, `common/.../config/Messages.java` | A `worlds` block in `players.json` carrying each world's time and weather, the settings and message to go with it | The clock and weather readout. New fields and one new method, so a merge should take both sides |
 | `web/src/js/UIClock.js` | New file | The readout itself |
 | `web/src/js/Squaremap.js`, `web/src/js/types.ts`, `web/src/css/styles.css` | The readout wired in: one import, one field, one line in `tick()`, one in `init()`, its types and its styles | Small insertions in files upstream also edits |
+| `common/.../web/WebSettingsPublisher.java`, `common/.../config/Config.java` | A world the server has unloaded keeps its place in the web page's world list, unless `remember-unloaded-worlds` is off | Worlds that only load while somebody is in them otherwise appear and disappear from the map |
 
 ## Why the build is staged, and not run in place
 
@@ -344,3 +345,72 @@ internal web server, which keeps the document in memory, but a server using an
 external web server (`internal-webserver.enabled: false`, or
 `flush-json-immediately: true`) writes the file to disk each time. Switching
 the readout off for every world restores the old behaviour.
+
+## Worlds that mods add, and worlds that come and go
+
+Added 30 December 2026, after the survival server's `plots` and `battle` worlds
+turned out to be missing from the map.
+
+### What was actually wrong
+
+Not what it looked like. The obvious theory was that squaremap only learns about
+worlds from the platform's world-load event, which on Fabric fires for the worlds
+that exist at startup, so a world created later by a mod would never be mapped.
+That theory is wrong, and it was worth the half hour to find out: measured
+against the Worlds mod (`mc-worlds` 2.3.8) on a throwaway 26.4 server, the
+unchanged build of 30 December already picked up
+
+- a world the mod loaded on demand, within a second of it loading, and
+- a world created from scratch with `/worlds create` while the server ran,
+
+and it dropped a world again when the mod unloaded it. The mod replaces the
+server's level map with its own lazy one, but a level still enters that map
+through the call Fabric API watches, so Fabric's events fire normally. A patch
+that polled the server's level list once a second was written, measured against
+this, found to change nothing, and deleted.
+
+The real problem is simpler. The Worlds mod loads a world when a player enters
+it and unloads it about a minute after the last player leaves, and `plots` and
+`battle` had nobody in them. A world that is not loaded is not a world the
+server has, so it was correctly absent - and so it would vanish from the map
+the moment the last player left, which is not what anyone wants from a map.
+
+### What changed
+
+`settings.remember-unloaded-worlds`, on by default. A world that has been
+published since the server started keeps its entry in the web page's world
+list even after the server unloads it. Its tiles are files on disk and stay
+browsable; its live parts, players and time and weather, simply stop, which is
+honest, because nothing is happening in a world nobody is in. The list is held
+in memory for the life of the server, so a world that has been deleted for real
+disappears at the next restart, and a world that has never been visited since
+the last restart is not listed at all.
+
+### Getting a mod's world onto the map for good
+
+Two steps, both on the server rather than in Bolomap:
+
+1. Make the world load with the server, so it is always on the map and always
+   live: stand in it and run `/worlds settings loadOnStartup true`, or from the
+   console `execute in minecraft:plots run worlds settings loadOnStartup true`.
+2. Draw it once: `/bolomap fullrender minecraft:plots`. A world that has never
+   been rendered is listed but blank - it has no tiles yet.
+
+### Verified run, 30 December 2026
+
+On the 26.4 throwaway server, with `mc-worlds` 2.3.8 installed and a copy of
+the live world that has all five dimensions:
+
+- At boot with the worlds unloaded, the map listed three worlds, as the live
+  server does today.
+- Forcing `minecraft:plots` to load put it on the map within seconds, with its
+  own clock, its own tile folder and its own settings.
+- A 3,969-chunk radius render of it produced tiles that drew correctly in a
+  browser.
+- When the mod unloaded it again, it stayed in the list and its clock stopped.
+- Switching `remember-unloaded-worlds` off and reloading dropped it from the
+  list, as intended.
+- With `loadOnStartup` set on both worlds and the server restarted, all five
+  worlds were listed from boot and three of them reported live clocks.
+- No errors in any of those runs, beyond the known `mc-worlds` game-rule
+  complaint that comes of the test server having had the mod removed earlier.
