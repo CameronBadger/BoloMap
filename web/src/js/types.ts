@@ -23,6 +23,14 @@ export interface Settings_UI_Link {
     enabled: boolean;
 }
 
+export interface Settings_UI_Clock {
+    enabled: boolean;
+    /** which corner of the map the readout sits in */
+    position: string;
+    /** the readout itself, with {icon}, {time} and {day} filled in */
+    html: string;
+}
+
 export interface Settings_UI_Sidebar {
     pinned: string;
     player_list_label: string;
@@ -33,6 +41,7 @@ export interface Settings_UI {
     title: string;
     coordinates: Settings_UI_Coordinates;
     link: Settings_UI_Link;
+    clock: Settings_UI_Clock;
     sidebar: Settings_UI_Sidebar;
 }
 
@@ -104,7 +113,20 @@ export interface PlayerData {
     health?: number;
 }
 
+/** a world's live time and weather; each field is absent when that world does not report it */
+export interface WorldState {
+    /** time of day in ticks, 0 to 23999, where 0 is dawn */
+    time?: number;
+    /** the day number the game counts */
+    day?: number;
+    /** whether it is raining or snowing */
+    storm?: boolean;
+    /** whether it is thundering */
+    thunder?: boolean;
+}
+
 export interface PlayersData {
     players: PlayerData[];
     max: number;
+    worlds: Record<string, WorldState>;
 }

@@ -61,6 +61,7 @@ div.leaflet-marker-pane img {
     transition: all 0.25s;
 }
 .leaflet-bottom.leaflet-left .link,
+.leaflet-bottom.leaflet-left .clock,
 .leaflet-bottom.leaflet-left .coordinates {
     display: inline-block;
     float: none;
@@ -80,6 +81,26 @@ div.leaflet-control-layers.coordinates {
     padding: 2px 5px;
     line-height: 14px;
     height: 30px;
+}
+/* Bolomap: the clock and weather readout */
+div.leaflet-control-layers.clock {
+    vertical-align: bottom;
+    padding: 2px 8px;
+    line-height: 26px;
+    height: 30px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+div.leaflet-control-layers.clock .clock-icon {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+}
+div.leaflet-control-layers.clock .clock-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 #sidebar {
     display: flex;

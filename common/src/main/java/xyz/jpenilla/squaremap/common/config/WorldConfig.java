@@ -113,6 +113,15 @@ public final class WorldConfig extends AbstractWorldConfig<Config> {
         this.PLAYER_TRACKER_USE_DISPLAY_NAME = this.getBoolean("player-tracker.use-display-names", this.PLAYER_TRACKER_USE_DISPLAY_NAME);
     }
 
+    // Bolomap: the in-game clock and weather readout on the web page.
+    public boolean TIME_AND_WEATHER_SHOW_TIME = true;
+    public boolean TIME_AND_WEATHER_SHOW_WEATHER = true;
+
+    private void timeAndWeatherSettings() {
+        this.TIME_AND_WEATHER_SHOW_TIME = this.getBoolean("time-and-weather.show-time", this.TIME_AND_WEATHER_SHOW_TIME);
+        this.TIME_AND_WEATHER_SHOW_WEATHER = this.getBoolean("time-and-weather.show-weather", this.TIME_AND_WEATHER_SHOW_WEATHER);
+    }
+
     public int MARKER_API_UPDATE_INTERVAL_SECONDS = 5;
 
     private void markerSettings() {

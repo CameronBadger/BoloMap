@@ -3,6 +3,7 @@ import { PlayerList } from "./PlayerList.js";
 import { WorldList } from "./WorldList.js";
 import { UICoordinates } from "./UICoordinates.js";
 import { UILink } from "./UILink.js";
+import { UIClock } from "./UIClock.js";
 import { LayerControl } from "./LayerControl.js";
 import { fetchJSON } from "./util/fetch.ts";
 import L from "leaflet";
@@ -31,6 +32,8 @@ class SquaremapMap {
     coordinates;
     /** @type {UILink} */
     uiLink;
+    /** @type {UIClock} */
+    clock;
     /** @type {number} */
     tick_count;
     /** @type {boolean} */
@@ -85,6 +88,8 @@ class SquaremapMap {
         this.playerList.tick();
         // tick world
         this.worldList.curWorld.tick();
+        // tick the clock and weather readout, from the player data the tracker just fetched
+        this.clock.update(this.playerList.jsonCache?.worlds);
     }
     init() {
         void fetchJSON("tiles/settings.json").then(
@@ -105,6 +110,7 @@ class SquaremapMap {
                     this.getUrlParam("show_coordinates", "true") === "true",
                 );
                 this.uiLink = new UILink(json.ui.link, this.getUrlParam("show_link_button", "true") === "true");
+                this.clock = new UIClock(json.ui.clock);
 
                 this.showControls = this.getUrlParam("show_controls", "true") === "true";
                 if (!this.showControls) {

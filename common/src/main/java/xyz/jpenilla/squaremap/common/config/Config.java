@@ -121,11 +121,17 @@ public final class Config extends AbstractConfig {
     public static boolean UI_COORDINATES_ENABLED = true;
     public static boolean UI_LINK_ENABLED = true;
     public static String UI_SIDEBAR_PINNED = "unpinned";
+    // Bolomap: the clock and weather readout. Which worlds report time and weather
+    // at all is per-world, under world-settings.<world>.time-and-weather.
+    public static boolean UI_CLOCK_ENABLED = true;
+    public static String UI_CLOCK_POSITION = "bottomleft";
 
     private static void uiSettings() {
         UI_COORDINATES_ENABLED = config.getBoolean("settings.ui.coordinates.enabled", UI_COORDINATES_ENABLED);
         UI_LINK_ENABLED = config.getBoolean("settings.ui.link.enabled", UI_LINK_ENABLED);
         UI_SIDEBAR_PINNED = config.getString("settings.ui.sidebar.pinned", UI_SIDEBAR_PINNED);
+        UI_CLOCK_ENABLED = config.getBoolean("settings.ui.clock.enabled", UI_CLOCK_ENABLED);
+        UI_CLOCK_POSITION = config.getString("settings.ui.clock.position", UI_CLOCK_POSITION);
     }
 
     public static String MAIN_COMMAND_LABEL = "bolomap";

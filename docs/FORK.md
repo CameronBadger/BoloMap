@@ -59,6 +59,9 @@ waiting to happen the next time upstream is merged.
 | `web/index.html` | Page metadata | The rebrand |
 | `common/.../SquaremapCommon.java`, `common/.../config/Config.java` | `updateCheck()` does nothing, and the default for `update-checker` is now off | The checker asked upstream's GitHub about a commit that exists only in this fork, so it could never answer usefully, and it announced the fork on every startup |
 | `gradle/libs.versions.toml`, `fabric/build.gradle.kts` | A `minecraftDependency` range, `>=26.4 <26.5`, declared in place of the exact compile version | Upstream declares the exact version it compiled against, which makes Fabric refuse the jar on the 26.4 server this fork exists for |
+| `common/.../web/PlayerDataPublisher.java`, `common/.../web/WebSettingsPublisher.java`, `common/.../config/Config.java`, `common/.../config/WorldConfig.java`, `common/.../config/Messages.java` | A `worlds` block in `players.json` carrying each world's time and weather, the settings and message to go with it | The clock and weather readout. New fields and one new method, so a merge should take both sides |
+| `web/src/js/UIClock.js` | New file | The readout itself |
+| `web/src/js/Squaremap.js`, `web/src/js/types.ts`, `web/src/css/styles.css` | The readout wired in: one import, one field, one line in `tick()`, one in `init()`, its types and its styles | Small insertions in files upstream also edits |
 
 ## Why the build is staged, and not run in place
 
@@ -268,3 +271,76 @@ still says `update-checker: true`: the run's log contains no update-checker line
 of any kind, where every previous run logged `Fetching version information...`
 followed by `Unknown commit ..., cannot check for updates`. A render after
 startup still completed normally.
+
+## The clock and weather readout
+
+Added 30 December 2026. The page shows the in-game time of day and the weather
+for the world being looked at, in a small control beside the coordinates.
+
+### How it reaches the page
+
+No new request. The page already polls `tiles/players.json` once a second, so
+each world's state rides along in a new `worlds` block of that same document:
+
+```json
+"worlds": {
+  "minecraft_overworld": { "time": 17295, "day": 1276, "storm": false, "thunder": false }
+}
+```
+
+`time` is the time of day in ticks, where 0 is dawn and a Minecraft hour is
+1000 ticks; the page renders it as `HH:MM`. `day` is the day the game itself
+counts. A field is simply absent when that world does not report it, and a
+world with nothing to report is absent altogether, so the control hides rather
+than showing a value that never moves.
+
+### Which worlds report anything
+
+Minecraft 26.4 replaced the old day-time field with a per-dimension clock
+(`net.minecraft.world.clock`), and dimension types now declare whether they own
+one. Bolomap follows that declaration rather than assuming:
+
+| Dimension | Reports | Why |
+|---|---|---|
+| Overworld, and custom worlds like it | time and weather | Its clock runs and it has sky |
+| The Nether | nothing | It declares no clock at all, and has no sky |
+| The End | nothing | Its clock exists but is frozen, so the reading would never change |
+
+Weather also needs sky, so a world with a running clock but no sky reports time
+only. On top of that, each world has `time-and-weather.show-time` and
+`show-weather` in its config section; both default to on, both take effect on
+`reload`, and switching both off hides the control for that world.
+
+The whole control can be moved or switched off under `settings.ui.clock`, and
+its text comes from the `ui.clock` message, which takes `{icon}`, `{time}` and
+`{day}`.
+
+### Verified run, 30 December 2026
+
+On the 26.4 throwaway server with a copy of the live world, using the jar built
+from this change:
+
+- Started clean, no errors beyond the known `mc-worlds` game-rule complaint
+  that comes of leaving that mod out.
+- `players.json` carried the overworld's time, day and weather, and nothing for
+  the Nether or the End.
+- The clock advanced 20 ticks a second, as the game does.
+- `weather rain` and `weather thunder` reached the page; the thunder flag
+  follows the game's own fade-in, so it turns true a few seconds after the
+  command, not at once.
+- All four icons drew correctly: sun, moon, rain, thunderstorm.
+- Switching worlds in the page hid the control in the Nether and brought it
+  back in the overworld.
+- Switching `show-weather` off, then `show-time` as well, took effect on
+  `reload` and removed first the weather and then the control.
+- A 1,369-chunk radius render afterwards finished normally, so nothing in the
+  renderer was disturbed.
+
+### One thing to watch
+
+`players.json` now changes every second on any server with a running clock,
+where before it only changed when a player moved. That costs nothing with the
+internal web server, which keeps the document in memory, but a server using an
+external web server (`internal-webserver.enabled: false`, or
+`flush-json-immediately: true`) writes the file to disk each time. Switching
+the readout off for every world restores the old behaviour.

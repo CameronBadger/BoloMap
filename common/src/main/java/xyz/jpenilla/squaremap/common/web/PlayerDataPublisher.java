@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.text.flattener.ComponentFlattener;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -75,6 +77,7 @@ public final class PlayerDataPublisher implements Runnable {
 
     private Map<String, Object> collectData() {
         final List<Object> players = new ArrayList<>();
+        final Map<String, Object> worldStates = new HashMap<>();
 
         final HtmlComponentSerializer htmlComponentSerializer = HtmlComponentSerializer.withFlattener(this.flattener.get());
 
@@ -116,14 +119,50 @@ public final class PlayerDataPublisher implements Runnable {
                 }
                 players.add(playerEntry);
             });
+
+            final Map<String, Object> worldState = worldState(world, worldConfig);
+            if (!worldState.isEmpty()) {
+                worldStates.put(WorldIdentifiers.webName(world), worldState);
+            }
         });
 
         final Map<String, Object> map = new HashMap<>();
 
         map.put("players", players);
         map.put("max", this.serverAccess.maxPlayers());
+        map.put("worlds", worldStates);
 
         return map;
+    }
+
+    /**
+     * Bolomap: the live time and weather for one world, as far as that world has any to report.
+     *
+     * <p>A dimension whose clock does not run reports no time: the Nether has no clock at all,
+     * and the End's is frozen, so a readout there would be a number that never changes. A
+     * dimension with no sky has no weather for the same reason. Either can also be switched off
+     * per world in the config. What is left out here simply does not appear on the page.</p>
+     *
+     * @param level  the world
+     * @param config that world's config
+     * @return the fields to publish, possibly none
+     */
+    private static Map<String, Object> worldState(final ServerLevel level, final WorldConfig config) {
+        final Map<String, Object> state = new HashMap<>();
+        final DimensionType dimension = level.dimensionType();
+        final boolean clockRuns = !dimension.hasFixedTime() && dimension.defaultClock().isPresent();
+
+        if (config.TIME_AND_WEATHER_SHOW_TIME && clockRuns) {
+            final long ticks = level.getDefaultClockTime();
+            // time of day in ticks, where 0 is dawn, and the day number the game itself counts
+            state.put("time", (int) Math.floorMod(ticks, 24000L));
+            state.put("day", Math.floorDiv(ticks, 24000L));
+        }
+        if (config.TIME_AND_WEATHER_SHOW_WEATHER && clockRuns && dimension.hasSkyLight()) {
+            state.put("storm", level.isRaining());
+            state.put("thunder", level.isThundering());
+        }
+        return state;
     }
 
     private static int armorPoints(final ServerPlayer player) {

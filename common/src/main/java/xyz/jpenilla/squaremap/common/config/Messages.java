@@ -207,6 +207,8 @@ public final class Messages {
     public static String UI_TITLE = "Bolomap - {world}";
     @MessageKey("ui.coordinates")
     public static String UI_COORDINATES_HTML = "Coordinates<br/>{x}, {z}";
+    @MessageKey("ui.clock")
+    public static String UI_CLOCK_HTML = "{icon} {time}";
     @MessageKey("ui.sidebar.player-list")
     public static String UI_SIDEBAR_PLAYER_LIST_LABEL = "Players ({cur}/{max})";
     @MessageKey("ui.sidebar.world-list")

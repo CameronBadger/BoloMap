@@ -94,6 +94,13 @@ public final class WebSettingsPublisher implements Runnable {
         link.put("enabled", Config.UI_LINK_ENABLED);
         ui.put("link", link);
 
+        // Bolomap: the clock and weather readout
+        final Map<String, Object> clock = new HashMap<>();
+        clock.put("enabled", Config.UI_CLOCK_ENABLED);
+        clock.put("position", Config.UI_CLOCK_POSITION);
+        clock.put("html", Messages.UI_CLOCK_HTML);
+        ui.put("clock", clock);
+
         final Map<String, Object> sidebar = new HashMap<>();
         sidebar.put("pinned", Config.UI_SIDEBAR_PINNED);
         sidebar.put("player_list_label", Messages.UI_SIDEBAR_PLAYER_LIST_LABEL);

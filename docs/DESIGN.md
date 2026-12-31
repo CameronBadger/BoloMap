@@ -101,7 +101,9 @@ lands.
 
 1. **Fork and rebase.** Fork squaremap, rebase onto the working 26.4.1 Fabric
    port, rename to Bolomap, confirm it builds and renders on the live server.
-2. **Time and weather.** The two small UI additions.
+   *Done; live on the survival server since 30 December 2026.*
+2. **Time and weather.** The two small UI additions. *Done 30 December 2026,
+   built and verified on a throwaway server; not yet deployed.*
 3. **Markers.** Commands, persistence, icon library, labels, LuckPerms nodes.
 4. **Isometric.** The second renderer and tile set.
 5. **Version tracking.** A documented, repeatable procedure for each new
