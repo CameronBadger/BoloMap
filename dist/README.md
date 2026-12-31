@@ -1,0 +1,28 @@
+# dist
+
+Finished, server-ready Bolomap builds.
+
+Each jar here is a complete mod: Bolomap plus the libraries it needs and the
+built web interface, so it is the only file that goes into a server's `mods`
+folder. The much smaller jars left behind in `fabric/build/libs` are *not*
+usable on a server; they hold Bolomap's own classes and nothing else.
+
+A build's name is `bolomap-fabric-mc<minecraft>-<version>+<commit>.jar`, where
+`<commit>` is the short hash of the commit it was built from. The Minecraft
+number in the name is the line the jar is *declared* to run on, which is also
+what `fabric.mod.json` states — not necessarily the exact version it was
+compiled against.
+
+## Builds
+
+| File | Minecraft | Built from | Status |
+| --- | --- | --- | --- |
+| `bolomap-fabric-mc26.4-0.1.0+e62cac8.jar` | `>=26.4 <26.5` | `e62cac8` | running on the survival server since 2026-12-30 |
+
+## How a build gets here
+
+`tools/build-mod.ps1` produces the jar in `fabric/build/libs`, named with the
+compile-time Minecraft version. Copy it here by hand, renamed to the declared
+range, once it has actually been run somewhere.
+
+The jars are deliberately left out of git (see `.gitignore`); this file is not.

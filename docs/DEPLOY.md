@@ -78,3 +78,18 @@ Stop the server, delete the jar from `mods/`, rename `bolomap` back to
 `squaremap`. That returns the server to exactly where it is now, which is to
 say with no map at all. The tile data is untouched by Bolomap on startup —
 verified — so nothing is lost either way.
+
+## Deployed
+
+2026-12-30. Cameron applied the steps above on the live survival server and
+reports the map up and working, with squaremap's functionality intact. That is
+his observation of the running server, not a check made from here; nothing in
+this repository was able to reach the server to confirm it independently.
+
+The jar that went on is in `dist/`, renamed to the Minecraft line it declares:
+
+    dist/bolomap-fabric-mc26.4-0.1.0+e62cac8.jar
+    sha256 d5840f1239cb927ede19d7ac7a753b814f551466b9bcb142ac52413d85f36181
+
+It is byte-for-byte the jar `tools/build-mod.ps1` produced from commit
+`e62cac8`, which `fabric/build/libs` still holds under its build-time name.

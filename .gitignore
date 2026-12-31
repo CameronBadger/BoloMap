@@ -126,3 +126,5 @@ build
 
 # Bolomap
 /docs/scratch/
+# Bolomap: finished builds live here, but are too big to version
+/dist/*.jar
