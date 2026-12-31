@@ -67,6 +67,9 @@ waiting to happen the next time upstream is merged.
 | `common/.../world/DrawnChunks.java` | New file | The record of which chunks the map has drawn |
 | `common/.../command/commands/RedrawCommand.java` | New file | The `redraw` command |
 | `common/.../command/Commands.java`, `common/.../config/Messages.java` | `RedrawCommand` registered, and its three messages | Small insertions in files upstream also edits |
+| `common/.../config/Config.java` | Config version 4: renames a stored `main-command-label` of `squaremap` | A config written before the rebrand keeps the old command name forever |
+| `common/.../config/Messages.java` | `applyRebranding` rewrites the six renamed messages in a locale file that still holds upstream's wording | The locale file is never overwritten, so the rebrand never reached an existing install |
+| `common/.../SquaremapCommon.java` | The reload reply says Bolomap | A hardcoded string the rebrand missed |
 | `common/.../world/MapWorldInternal.java`, `common/.../render/RenderJob.java`, `common/.../render/RenderPlan.java`, `common/.../config/WorldConfig.java`, `fabric/.../listener/FabricMapUpdates.java` | A chunk the map has never drawn is queued the first time the server loads it, unless `draw-undrawn-chunks-on-load` is off | Terrain that predates the map otherwise needs a manual full or radius render |
 
 ## Why the build is staged, and not run in place
@@ -522,6 +525,53 @@ On the 26.4 throwaway server, with the plots world already fully drawn:
 - With `draw-undrawn-chunks-on-load` off: the refusal message, and the record
   left untouched.
 - No errors in any of those runs.
+
+## Renaming a server that was set up as squaremap
+
+Neither of the two files that carry the old name is ever overwritten: the
+stored value always wins over the new default, and the locale file is
+extracted only when it is missing. So the rebrand, which changed defaults,
+never reached the live server - its command stayed `/squaremap` and its browser
+tab stayed `squaremap - <world>`.
+
+Two mechanisms fix that on the next startup.
+
+| File | Mechanism | Renames |
+|---|---|---|
+| `config.yml` | config version 3 to 4, the upgrade path upstream already has | `settings.commands.main-command-label` |
+| `locale/lang-<x>.yml` | `Messages.applyRebranding`, run on the loaded node before the values are read | the six messages the rebrand changed |
+
+Both act only where the file still holds upstream's **exact** string, so
+anything edited on purpose is left alone, and both log every line they change.
+Replacing a string cannot match it a second time, so neither runs twice.
+
+The six messages are `command.message.help.help`, `command.prefix`,
+`command.description.help`, `ui.page-title`,
+`log.update-checker.behind-branch` and `log.update-checker.behind-releases`.
+
+### What is deliberately not renamed
+
+Permission nodes stay `squaremap.command.*`. Renaming them would silently
+revoke whatever LuckPerms already grants, which is a far worse failure than a
+node with the old name in it. The same reasoning as the shallow rebrand
+generally: anything an administrator has already written down keeps working.
+
+### Verified run, 31 December 2026
+
+On the 26.4 throwaway server, with its `config.yml` put back to
+`config-version: 3` and `main-command-label: squaremap`, and upstream's wording
+planted in five of the six messages. The sixth,
+`command.description.help`, was given a hand-edited value containing the word
+squaremap, as a control.
+
+- Startup logged all six renames, bumped the config to version 4 and wrote
+  `main-command-label: bolomap`.
+- The control was left exactly as written.
+- `/bolomap` works and lists every subcommand; `/squaremap` is now unknown.
+- The page title served in `settings.json` became `Bolomap - {world}`, and the
+  reload reply became `Bolomap v<version> reloaded`.
+- A second startup logged no renames at all and left the version at 4.
+- No errors in either run.
 
 ## The page title on a server that already runs Bolomap
 

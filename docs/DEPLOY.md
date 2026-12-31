@@ -158,15 +158,29 @@ startup. Updating the jar and restarting replaces it; a hard refresh in the
 browser (Ctrl-Shift-R) is needed because the map's web server sends no
 `Cache-Control` header.
 
-The words come from `bolomap/locale/lang-en.yml`, which is extracted once and
-then left alone so that edits to it survive updates. The live server's copy was
-written before the rebrand, so it still holds `page-title: squaremap - {world}`.
-Either edit that one line, or delete the file and restart - it is regenerated
-from the current defaults. A `reload` will not do it: the old wording has
-already been read into memory and is written straight back out.
+The words come from `bolomap/locale/lang-en.yml`, and the command name from
+`bolomap/config.yml`. Both files are written once and then left alone so that
+edits to them survive updates, which is also why the rebrand never reached a
+server set up while this was still squaremap.
 
-The same applies to `command-label` in `bolomap/config.yml`, which is why the
-command is still `/squaremap` rather than `/bolomap` on the live server.
+From build `3d435d2` onward both rename themselves on the next startup. There
+is nothing to edit and nothing to delete:
+
+- `/squaremap` becomes `/bolomap`, through a normal config version upgrade.
+- The tab words, the chat prefix and the help title become Bolomap's.
+- Every change is named in the startup log.
+- Anything you had edited yourself is left exactly as you wrote it, because a
+  line is only replaced when it still holds upstream's exact wording.
+- Restarting again changes nothing: it cannot run twice.
+
+> **Warning:** Permission nodes keep the old name, `squaremap.command.*`.
+> Renaming them would silently revoke whatever LuckPerms already grants, so
+> that is left alone deliberately.
+
+On an older build, the manual equivalent is to set
+`settings.commands.main-command-label` to `bolomap` in `config.yml` and delete
+`locale/lang-en.yml`, then restart. A `reload` will not do it: the old wording
+has already been read into memory and is written straight back out.
 
 ## Drawing terrain that predates the map
 
