@@ -12,6 +12,8 @@ class Marker {
     tooltip;
     /** @type {boolean} */
     tooltip_sticky;
+    /** @type {boolean} shown all the time, as a label, rather than on hover */
+    tooltip_permanent;
 
     constructor(opts) {
         this.opts = opts;
@@ -20,6 +22,7 @@ class Marker {
         this.popup_sticky = true;
         this.tooltip = this.opts.pop("tooltip");
         this.tooltip_sticky = true;
+        this.tooltip_permanent = this.opts.pop("tooltip_permanent", false);
     }
     init() {
         if (this.popup != null) {
@@ -41,7 +44,10 @@ class Marker {
         if (this.tooltip != null) {
             this.marker.bindTooltip(() => this.tooltip, {
                 direction: this.opts.pop("tooltip_direction", "top"),
-                sticky: this.tooltip_sticky,
+                // A label that is always up must not follow the pointer.
+                sticky: this.tooltip_permanent ? false : this.tooltip_sticky,
+                permanent: this.tooltip_permanent,
+                className: this.tooltip_permanent ? "marker-label" : "",
             });
         }
         for (const key in this.opts) {

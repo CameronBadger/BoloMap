@@ -66,6 +66,32 @@ public final class PinStore {
         return this.pins.remove(Pin.key(name));
     }
 
+    /**
+     * Replaces a pin, keeping its place in the list. The new pin may have a different name,
+     * as long as no other pin already holds it.
+     *
+     * @param existing the pin to replace, which must be the one the store holds
+     * @param updated  the pin to put in its place
+     * @return true if it was replaced, false if the new name belongs to another pin
+     */
+    public synchronized boolean replace(final Pin existing, final Pin updated) {
+        if (!existing.key().equals(updated.key()) && this.pins.containsKey(updated.key())) {
+            return false;
+        }
+        // Rebuild in order, so renaming does not move a pin to the end of the list.
+        final Map<String, Pin> rebuilt = new LinkedHashMap<>(this.pins.size());
+        for (final Map.Entry<String, Pin> entry : this.pins.entrySet()) {
+            if (entry.getKey().equals(existing.key())) {
+                rebuilt.put(updated.key(), updated);
+            } else {
+                rebuilt.put(entry.getKey(), entry.getValue());
+            }
+        }
+        this.pins.clear();
+        this.pins.putAll(rebuilt);
+        return true;
+    }
+
     public synchronized @Nullable Pin get(final String name) {
         return this.pins.get(Pin.key(name));
     }

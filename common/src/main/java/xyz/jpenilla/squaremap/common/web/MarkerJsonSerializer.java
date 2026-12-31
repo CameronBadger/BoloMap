@@ -72,6 +72,10 @@ final class MarkerJsonSerializer {
         final String hoverTooltip = options.hoverTooltip();
         if (hoverTooltip != null) {
             marker.put("tooltip", hoverTooltip);
+            // Bolomap: a tooltip the page shows all the time, as a label.
+            if (options.hoverTooltipPermanent()) {
+                marker.put("tooltip_permanent", true);
+            }
         }
     }
 

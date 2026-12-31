@@ -28,6 +28,8 @@ public final class MarkerOptions {
     private final FillRule fillRule;
     private final String clickTooltip;
     private final String hoverTooltip;
+    // Bolomap: show the hover tooltip all the time, as a label beside the marker.
+    private final boolean hoverTooltipPermanent;
 
     private MarkerOptions(
         final boolean stroke,
@@ -39,7 +41,8 @@ public final class MarkerOptions {
         final double fillOpacity,
         final @NonNull FillRule fillRule,
         final @Nullable String clickTooltip,
-        final @Nullable String hoverTooltip
+        final @Nullable String hoverTooltip,
+        final boolean hoverTooltipPermanent
     ) {
         this.stroke = stroke;
         this.strokeColor = strokeColor;
@@ -51,6 +54,7 @@ public final class MarkerOptions {
         this.fillRule = fillRule;
         this.clickTooltip = clickTooltip;
         this.hoverTooltip = hoverTooltip;
+        this.hoverTooltipPermanent = hoverTooltipPermanent;
     }
 
     /**
@@ -161,6 +165,15 @@ public final class MarkerOptions {
      *
      * @return new builder
      */
+    /**
+     * Bolomap: get whether the hover tooltip is shown all the time, as a label.
+     *
+     * @return whether the tooltip is permanent
+     */
+    public boolean hoverTooltipPermanent() {
+        return this.hoverTooltipPermanent;
+    }
+
     public @NonNull Builder asBuilder() {
         return new Builder(
             this.stroke,
@@ -172,7 +185,8 @@ public final class MarkerOptions {
             this.fillOpacity,
             this.fillRule,
             this.clickTooltip,
-            this.hoverTooltip
+            this.hoverTooltip,
+            this.hoverTooltipPermanent
         );
     }
 
@@ -203,7 +217,8 @@ public final class MarkerOptions {
             && Objects.equals(this.fillColor, that.fillColor)
             && this.fillRule == that.fillRule
             && Objects.equals(this.clickTooltip, that.clickTooltip)
-            && Objects.equals(this.hoverTooltip, that.hoverTooltip);
+            && Objects.equals(this.hoverTooltip, that.hoverTooltip)
+            && this.hoverTooltipPermanent == that.hoverTooltipPermanent;
     }
 
     @Override
@@ -218,7 +233,8 @@ public final class MarkerOptions {
             this.fillOpacity,
             this.fillRule,
             this.clickTooltip,
-            this.hoverTooltip
+            this.hoverTooltip,
+            this.hoverTooltipPermanent
         );
     }
 
@@ -246,6 +262,7 @@ public final class MarkerOptions {
         private FillRule fillRule = FillRule.EVENODD;
         private String clickTooltip = null;
         private String hoverTooltip = null;
+        private boolean hoverTooltipPermanent = false;
 
         private Builder() {
         }
@@ -260,7 +277,8 @@ public final class MarkerOptions {
             final double fillOpacity,
             final @NonNull FillRule fillRule,
             final @Nullable String clickTooltip,
-            final @Nullable String hoverTooltip
+            final @Nullable String hoverTooltip,
+            final boolean hoverTooltipPermanent
         ) {
             this.stroke = stroke;
             this.strokeColor = strokeColor;
@@ -272,6 +290,7 @@ public final class MarkerOptions {
             this.fillRule = fillRule;
             this.clickTooltip = clickTooltip;
             this.hoverTooltip = hoverTooltip;
+            this.hoverTooltipPermanent = hoverTooltipPermanent;
         }
 
         /**
@@ -405,6 +424,20 @@ public final class MarkerOptions {
         }
 
         /**
+         * Bolomap: set whether the hover tooltip is shown all the time, as a label beside
+         * the marker, rather than only while the pointer is over it.
+         *
+         * <p>Default: {@code false}</p>
+         *
+         * @param permanent whether the tooltip is permanent
+         * @return this builder
+         */
+        public @NonNull Builder hoverTooltipPermanent(final boolean permanent) {
+            this.hoverTooltipPermanent = permanent;
+            return this;
+        }
+
+        /**
          * Create a new marker options instance from the current state of this builder
          *
          * @return new marker options
@@ -420,7 +453,8 @@ public final class MarkerOptions {
                 this.fillOpacity,
                 this.fillRule,
                 this.clickTooltip,
-                this.hoverTooltip
+                this.hoverTooltip,
+                this.hoverTooltipPermanent
             );
         }
 

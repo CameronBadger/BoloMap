@@ -16,6 +16,7 @@ import org.checkerframework.framework.qual.DefaultQualifier;
  * @param owner     the player who placed it, or null when the console did
  * @param ownerName the owner's name when it was placed, for showing without a lookup
  * @param created   when it was placed, epoch milliseconds
+ * @param label     whether the name is shown on the map all the time, not only on hover
  */
 @DefaultQualifier(NonNull.class)
 public record Pin(
@@ -26,7 +27,8 @@ public record Pin(
     int z,
     @Nullable UUID owner,
     String ownerName,
-    long created
+    long created,
+    boolean label
 ) {
     /**
      * The key a pin is stored and looked up under: its name, case ignored.
@@ -36,6 +38,48 @@ public record Pin(
      */
     public static String key(final String name) {
         return name.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /**
+     * A copy of this pin with a new name, keeping everything else.
+     *
+     * @param newName the new name
+     * @return the copy
+     */
+    public Pin renamedTo(final String newName) {
+        return new Pin(newName, this.icon, this.x, this.y, this.z, this.owner, this.ownerName, this.created, this.label);
+    }
+
+    /**
+     * A copy of this pin at a new position.
+     *
+     * @param x block x
+     * @param y block y
+     * @param z block z
+     * @return the copy
+     */
+    public Pin movedTo(final int x, final int y, final int z) {
+        return new Pin(this.name, this.icon, x, y, z, this.owner, this.ownerName, this.created, this.label);
+    }
+
+    /**
+     * A copy of this pin with a different icon.
+     *
+     * @param newIcon the icon's name
+     * @return the copy
+     */
+    public Pin withIcon(final String newIcon) {
+        return new Pin(this.name, newIcon, this.x, this.y, this.z, this.owner, this.ownerName, this.created, this.label);
+    }
+
+    /**
+     * A copy of this pin with its label shown or hidden.
+     *
+     * @param show whether the name is always shown on the map
+     * @return the copy
+     */
+    public Pin withLabel(final boolean show) {
+        return new Pin(this.name, this.icon, this.x, this.y, this.z, this.owner, this.ownerName, this.created, show);
     }
 
     public String key() {

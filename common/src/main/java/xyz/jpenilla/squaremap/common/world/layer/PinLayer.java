@@ -76,6 +76,8 @@ public final class PinLayer implements LayerProvider {
             final MarkerOptions options = MarkerOptions.builder()
                 .hoverTooltip(Logging.replace(Messages.UI_PIN_HOVER_HTML,
                     "name", escapeHtml(pin.name())))
+                // A labelled pin shows its name on the map rather than only on hover.
+                .hoverTooltipPermanent(pin.label())
                 .clickTooltip(Logging.replace(Messages.UI_PIN_CLICK_HTML,
                     "name", escapeHtml(pin.name()),
                     "owner", escapeHtml(pin.ownerName()),

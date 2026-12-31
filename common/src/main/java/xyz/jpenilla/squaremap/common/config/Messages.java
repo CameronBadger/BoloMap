@@ -58,7 +58,7 @@ public final class Messages {
     public static ComponentMessage REDRAW_NOT_ENABLED = new ComponentMessage("<red>Drawing chunks as they load is switched off for <world>. Set map.render.background.draw-undrawn-chunks-on-load to true, or use fullrender.");
     // Bolomap: pins - the places players put on the map themselves
     @MessageKey("pin.added")
-    public static ComponentMessage PIN_ADDED = new ComponentMessage("<green>Pinned <white><name></white> (<icon>) at <x>, <y>, <z>");
+    public static ComponentMessage PIN_ADDED = new ComponentMessage("<green>Pinned <white><name></white> (<icon>) at <x>, <y>, <z> in <world>");
     @MessageKey("pin.removed")
     public static ComponentMessage PIN_REMOVED = new ComponentMessage("<green>Removed the pin <white><name></white> from <world>");
     @MessageKey("pin.name-taken")
@@ -68,11 +68,11 @@ public final class Messages {
     @MessageKey("pin.no-such-icon")
     public static ComponentMessage PIN_NO_SUCH_ICON = new ComponentMessage("<red>There is no pin icon called '<icon>'. Choose one of: <icons>");
     @MessageKey("pin.not-yours")
-    public static ComponentMessage PIN_NOT_YOURS = new ComponentMessage("<red>'<name>' belongs to <owner>, and you may only remove your own pins");
+    public static ComponentMessage PIN_NOT_YOURS = new ComponentMessage("<red>'<name>' belongs to <owner>, and you may only change your own pins");
     @MessageKey("pin.bad-name")
     public static ComponentMessage PIN_BAD_NAME = new ComponentMessage("<red>A pin name must be between 1 and <max> ordinary characters");
     @MessageKey("pin.player-only")
-    public static ComponentMessage PIN_PLAYER_ONLY = new ComponentMessage("<red>A pin is placed where you stand, so only a player can add one");
+    public static ComponentMessage PIN_PLAYER_ONLY = new ComponentMessage("<red>This uses where you are standing, so only a player can run it");
     @MessageKey("pin.must-be-in-world")
     public static ComponentMessage PIN_MUST_BE_IN_WORLD = new ComponentMessage("<red>You must be in <world> to pin a place in it");
     @MessageKey("pin.list-empty")
@@ -80,11 +80,25 @@ public final class Messages {
     @MessageKey("pin.list-header")
     public static ComponentMessage PIN_LIST_HEADER = new ComponentMessage("<green><count> pin(s) in <world>:");
     @MessageKey("pin.list-entry")
-    public static ComponentMessage PIN_LIST_ENTRY = new ComponentMessage("<gray>- <white><name></white> (<icon>) at <x>, <y>, <z>, by <owner>");
+    public static ComponentMessage PIN_LIST_ENTRY = new ComponentMessage("<gray>- <white><name></white> (<icon>) at <x>, <y>, <z>, by <owner><label>");
     @MessageKey("pin.icons-list")
     public static ComponentMessage PIN_ICONS_LIST = new ComponentMessage("<green><count> pin icon(s): <white><icons>");
     @MessageKey("pin.icons-empty")
     public static ComponentMessage PIN_ICONS_EMPTY = new ComponentMessage("<red>No pin icons are installed");
+    @MessageKey("pin.moved")
+    public static ComponentMessage PIN_MOVED = new ComponentMessage("<green>Moved <white><name></white> to <x>, <y>, <z>");
+    @MessageKey("pin.renamed")
+    public static ComponentMessage PIN_RENAMED = new ComponentMessage("<green>Renamed <white><old></white> to <white><name>");
+    @MessageKey("pin.icon-changed")
+    public static ComponentMessage PIN_ICON_CHANGED = new ComponentMessage("<green><white><name></white> now uses the <icon> icon");
+    @MessageKey("pin.label-shown")
+    public static ComponentMessage PIN_LABEL_SHOWN = new ComponentMessage("<green><white><name></white> is now labelled on the map");
+    @MessageKey("pin.label-hidden")
+    public static ComponentMessage PIN_LABEL_HIDDEN = new ComponentMessage("<green><white><name></white> now shows its name only on hover");
+    @MessageKey("pin.list-labelled")
+    public static String PIN_LIST_LABELLED = ", labelled";
+    @MessageKey("pin.console-owner")
+    public static String PIN_CONSOLE_OWNER = "the console";
     @MessageKey("successfully-reset-map")
     public static ComponentMessage SUCCESSFULLY_RESET_MAP = new ComponentMessage("<green>Successfully reset map for <world>");
     @MessageKey("paused-renders")
@@ -193,6 +207,20 @@ public final class Messages {
     public static ComponentMessage PIN_REMOVE_COMMAND_DESCRIPTION = new ComponentMessage("Removes one of your pins by name");
     @MessageKey("command.description.pin-remove-in")
     public static ComponentMessage PIN_REMOVE_IN_COMMAND_DESCRIPTION = new ComponentMessage("Removes a pin from a named world, for the console or from elsewhere");
+    @MessageKey("command.description.pin-addat")
+    public static ComponentMessage PIN_ADDAT_COMMAND_DESCRIPTION = new ComponentMessage("Puts a pin at given coordinates in a named world");
+    @MessageKey("command.description.pin-move")
+    public static ComponentMessage PIN_MOVE_COMMAND_DESCRIPTION = new ComponentMessage("Moves one of your pins to where you stand");
+    @MessageKey("command.description.pin-icon")
+    public static ComponentMessage PIN_ICON_COMMAND_DESCRIPTION = new ComponentMessage("Changes the icon one of your pins uses");
+    @MessageKey("command.description.pin-label")
+    public static ComponentMessage PIN_LABEL_COMMAND_DESCRIPTION = new ComponentMessage("Shows or hides a pin's name on the map itself");
+    @MessageKey("command.description.pin-rename")
+    public static ComponentMessage PIN_RENAME_COMMAND_DESCRIPTION = new ComponentMessage("Renames one of your pins");
+    @MessageKey("command.argument.pin-existing")
+    public static ComponentMessage PIN_EXISTING_ARGUMENT_DESCRIPTION = new ComponentMessage("The pin to change, quoted if its name has spaces");
+    @MessageKey("command.argument.pin-new-name")
+    public static ComponentMessage PIN_NEW_NAME_ARGUMENT_DESCRIPTION = new ComponentMessage("The pin's new name");
     @MessageKey("command.description.pin-list")
     public static ComponentMessage PIN_LIST_COMMAND_DESCRIPTION = new ComponentMessage("Lists the pins in a world");
     @MessageKey("command.description.pin-icons")

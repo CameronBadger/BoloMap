@@ -274,6 +274,21 @@ public abstract class MapWorldInternal implements MapWorld {
         return removed;
     }
 
+    /**
+     * Bolomap: replaces a pin with an edited copy and writes the world's pins to disk at once.
+     *
+     * @param existing the pin as it is now
+     * @param updated  the pin to put in its place
+     * @return false if the edit would take a name another pin already holds
+     */
+    public boolean updatePin(final Pin existing, final Pin updated) {
+        if (!this.pins.replace(existing, updated)) {
+            return false;
+        }
+        this.backgroundExecutor.execute(this.pins::save);
+        return true;
+    }
+
     public void chunkLoaded(final ChunkCoordinate coord) {
         final @Nullable DrawnChunks drawn = this.drawnChunks;
         if (drawn == null || drawn.drawn(coord)) {
