@@ -17,7 +17,7 @@ compiled against.
 
 | File | Minecraft | Built from | Status |
 | --- | --- | --- | --- |
-| `bolomap-fabric-mc26.4-0.1.0+1eb48df.jar` | `>=26.4 <26.5` | `1eb48df` | pins with editing and map labels, permission nodes renamed to `bolomap.*`, the `redraw` command, and the leftover squaremap names renaming themselves; carries everything below; tested on a throwaway server, **not deployed** |
+| `bolomap-fabric-mc26.4-0.1.0+3ffe3ed.jar` | `>=26.4 <26.5` | `3ffe3ed` | pins with editing, map labels and the Lucide icon set, permission nodes renamed to `bolomap.*`, the `redraw` command, and the leftover squaremap names renaming themselves; carries everything below; tested on a throwaway server, **not deployed** |
 | `bolomap-fabric-mc26.4-0.1.0+e5cc384.jar` | `>=26.4 <26.5` | `e5cc384` | the Bolomap favicon, and terrain that predates the map drawing itself; running on the survival server since 2026-12-31 |
 | `bolomap-fabric-mc26.4-0.1.0+76e78bb.jar` | `>=26.4 <26.5` | `76e78bb` | the clock and weather readout; ran on the survival server from 2026-12-30 until `e5cc384` replaced it |
 | `bolomap-fabric-mc26.4-0.1.0+e62cac8.jar` | `>=26.4 <26.5` | `e62cac8` | the first build that ran on the survival server; kept to roll back to |

@@ -617,13 +617,47 @@ icon, the block position, the owner's uuid and name, and when it was placed.
 ### The icon library
 
 Every PNG in the web directory's `images/pin` folder is an icon, named after
-its file. Twelve ship with the mod and are drawn by `tools/make-pin-icons.py`
-rather than being opaque binaries. The folder is refreshed from the jar on
+its file. Twenty-six ship with the mod. The folder is refreshed from the jar on
 startup like the rest of the web files, and any extra PNG dropped in there is
 registered as well, so a server can extend the library without a code change.
 
 A pin whose icon has gone from the library is skipped rather than drawn as a
 broken image, and it stays in the file so putting the icon back restores it.
+
+### Where the icons come from
+
+Lucide (https://lucide.dev), under the ISC licence. The glyphs are Lucide's;
+the coloured badge behind each one is this project's, and is what makes a small
+icon readable over terrain where a thin outline alone would vanish.
+
+| Thing | Where |
+|---|---|
+| The Lucide SVGs actually used | `tools/lucide/icons`, 26 files |
+| Lucide's licence | `tools/lucide/LICENSE`, and a comment in each SVG |
+| The generator | `tools/make-pin-icons.mjs` |
+| What it writes | `web/public/images/pin/*.png`, 48 pixels square |
+
+Only the icons the library uses are vendored, rather than Lucide's two and a
+half thousand. The PNGs are committed, so a build needs neither Node nor
+Lucide; regenerating them does, and the command is in the script's header.
+Running the committed script against the committed sources reproduces the
+committed PNGs byte for byte, which was checked.
+
+They are written at 48 pixels and drawn at `pins.icon-size`, 20 by default, so
+they stay sharp on a high density screen.
+
+To change the set, put the Lucide SVG in `tools/lucide/icons`, add a line to
+the table at the top of the generator naming the pin icon and its badge
+colour, and run it. An icon's name in the table is its name in commands.
+
+### The icons
+
+anchor, arena, base, camp, castle, compass, danger, farm, fishing, flag,
+forest, grave, mine, monument, mountain, pin, port, portal, rail, shop,
+spawnpoint, temple, town, treasure, warehouse, waypoint.
+
+The twelve that existed before keep their names and colours, so pins already
+placed were unaffected by the change of artwork.
 
 ### Ownership and permissions
 
