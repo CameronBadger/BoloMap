@@ -8,6 +8,7 @@ import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
@@ -23,6 +24,7 @@ import org.incendo.cloud.minecraft.extras.MinecraftHelp;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.yaml.NodeStyle;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import xyz.jpenilla.squaremap.common.Logging;
@@ -278,6 +280,47 @@ public final class Messages {
     @MessageKey("log.update-checker.download-release")
     public static String UPDATE_CHECKER_DOWNLOAD_RELEASE = "Download the latest release (<latest>) from <link>";
 
+    // Bolomap: the locale file is extracted once and never overwritten, so a server set up
+    // while this was still squaremap keeps upstream's wording for every renamed message. Each
+    // of these is replaced only when the file still holds upstream's exact string, so anything
+    // edited on purpose survives. Replacing is idempotent: it cannot match a second time.
+    private record Rebranded(String key, String upstream, String replacement) {
+    }
+
+    private static final List<Rebranded> REBRANDED = List.of(
+        new Rebranded(COMMAND_HELP_MESSAGE_PREFIX + MinecraftHelp.MESSAGE_HELP_TITLE,
+            "squaremap command help", "Bolomap command help"),
+        new Rebranded("command.prefix",
+            "<white>[<gradient:#C028FF:#5B00FF>squaremap</gradient>]</white> ",
+            "<white>[<gradient:#C028FF:#5B00FF>Bolomap</gradient>]</white> "),
+        new Rebranded("command.description.help",
+            "Get help for squaremap commands", "Get help for Bolomap commands"),
+        new Rebranded("ui.page-title",
+            "squaremap - {world}", "Bolomap - {world}"),
+        new Rebranded("log.update-checker.behind-branch",
+            "squaremap is <behind> version(s) behind branch '<branch>'!",
+            "Bolomap is <behind> version(s) behind branch '<branch>'!"),
+        new Rebranded("log.update-checker.behind-releases",
+            "squaremap is <behind> version(s) out of date.",
+            "Bolomap is <behind> version(s) out of date.")
+    );
+
+    private static void applyRebranding(final CommentedConfigurationNode config) {
+        for (final Rebranded entry : REBRANDED) {
+            final CommentedConfigurationNode node = config.node(AbstractConfig.splitPath(entry.key()));
+            if (node.virtual() || !entry.upstream().equals(node.getString())) {
+                continue;
+            }
+            try {
+                node.set(entry.replacement());
+            } catch (final SerializationException ex) {
+                Logging.logger().warn("Failed to rename message '{}' in '{}'", entry.key(), Config.LANGUAGE_FILE, ex);
+                continue;
+            }
+            Logging.logger().info("Renamed message '{}' from squaremap's wording to Bolomap's in {}", entry.key(), Config.LANGUAGE_FILE);
+        }
+    }
+
     private Messages() {
     }
 
@@ -298,6 +341,8 @@ public final class Messages {
         } catch (final ConfigurateException ex) {
             throw new RuntimeException("Could not load " + Config.LANGUAGE_FILE + ", please correct your syntax errors", ex);
         }
+
+        applyRebranding(config);
 
         MESSAGES.clear();
         loadValues(Messages.class, config);

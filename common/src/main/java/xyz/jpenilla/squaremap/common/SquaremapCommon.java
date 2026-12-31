@@ -110,7 +110,8 @@ public final class SquaremapCommon {
         this.start();
 
         final Component success = Messages.PLUGIN_RELOADED.withPlaceholders(
-            Components.placeholder("name", "squaremap"),
+            // Bolomap: the rebrand missed this one; it is the name the reload reply prints.
+            Components.placeholder("name", "Bolomap"),
             Components.placeholder("version", this.platform.version())
         );
         audience.sendMessage(success);

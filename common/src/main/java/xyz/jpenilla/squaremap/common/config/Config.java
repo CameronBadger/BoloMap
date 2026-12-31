@@ -4,11 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import org.spongepowered.configurate.NodePath;
 import org.spongepowered.configurate.transformation.ConfigurationTransformation;
+import xyz.jpenilla.squaremap.common.Logging;
 import xyz.jpenilla.squaremap.common.SquaremapDirectories;
 
 @SuppressWarnings("unused")
 public final class Config extends AbstractConfig {
-    private static final int LATEST_VERSION = 3;
+    private static final int LATEST_VERSION = 4;
 
     Config(final SquaremapDirectories directories) {
         super(directories.dataDirectory(), Config.class, "config.yml", LATEST_VERSION);
@@ -64,8 +65,22 @@ public final class Config extends AbstractConfig {
             }))
             .build();
 
+        // Bolomap: a config written while this was still squaremap keeps the old command
+        // name, because the stored value always wins over the new default. Replace it, but
+        // only where it is still upstream's exact name, so a deliberate choice survives.
+        final ConfigurationTransformation threeToFour = ConfigurationTransformation.builder()
+            .addAction(NodePath.path("settings", "commands", "main-command-label"), (path, node) -> {
+                if ("squaremap".equals(node.getString())) {
+                    node.set("bolomap");
+                    Logging.logger().info("Renamed the main command from 'squaremap' to 'bolomap' in config.yml");
+                }
+                return null;
+            })
+            .build();
+
         versionedBuilder.addVersion(2, oneToTwo);
-        versionedBuilder.addVersion(LATEST_VERSION, twoToThree);
+        versionedBuilder.addVersion(3, twoToThree);
+        versionedBuilder.addVersion(LATEST_VERSION, threeToFour);
     }
 
     static Config config;
