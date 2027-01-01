@@ -8,6 +8,25 @@ version-update request has been open since 16 December 2026 with no maintainer
 reply. Rather than wait, this fork tracks current Fabric versions directly and
 adds the features the server actually needs.
 
+## Written with AI
+
+Everything this fork adds to squaremap was written by Claude, Anthropic's
+Claude Opus 5, working with me: the rebase onto Minecraft 26.4, the rebrand,
+the clock and weather readout, the pin system, the icon tooling and the
+documents in `docs/`. The commits say so, each with a `Co-Authored-By` line.
+
+What that does and does not mean:
+
+- **squaremap itself is not AI work.** It is Jason Penilla's and its
+  contributors', and the twelve hundred or so commits before this fork are
+  theirs. Only the commits on top are mine and Claude's.
+- **It was tested, not just generated.** Each change was run on a throwaway
+  server against a copy of the real world before it went anywhere near the
+  live one. `docs/FORK.md` records what was checked and, just as importantly,
+  what was not.
+- **It is a personal fork for one server**, not a maintained product. Read it
+  before you run it.
+
 ## Status
 
 Running on the survival server since 30 December 2026, on Minecraft 26.4.
@@ -21,10 +40,16 @@ Done so far:
   the whole 26.4 line.
 - No update check. It asked upstream about a commit that only exists here.
 - The in-game clock and weather on the page, per world.
+- Ground that predates the map draws itself as the server loads it, instead of
+  needing a full render by hand, with `/bolomap redraw` to force a world.
+- Pins: named places players put on the map themselves, with an icon from a
+  library of twenty-seven, an owner, an optional label drawn on the map, and
+  permission nodes for placing, removing and editing.
+- Worlds a mod adds keep their place in the world list while unloaded.
 
-Still to come, in order: the marker and point-of-interest system with LuckPerms
-permissions; an isometric view; a written procedure for each new Minecraft
-release. `docs/DESIGN.md` has the detail.
+Still to come, in order: markers that are areas and routes rather than points;
+an isometric view; a written procedure for each new Minecraft release.
+`docs/DESIGN.md` has the detail.
 
 ## Layout
 
