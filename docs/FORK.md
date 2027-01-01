@@ -165,10 +165,9 @@ which is the one case the port this is based on never covered.
 
 ## Second verified run — against the real server's world
 
-Proven on 30 December 2026, on a copy of the live `mc-survival` server taken
-from the Pterodactyl backup of 30 December 06:06
-(`ec61a0f9-513e-423f-82d1-358134dcbcae.tar.gz` on the storage box's `backups`
-share). Extracted to `C:\Users\cameronbadger\bolomap-realworld\server`: the
+Proven on 30 December 2026, on a copy of the live survival server taken from
+the Pterodactyl backup of 30 December 06:06, held on the storage box's
+`backups` share. Extracted to a scratch folder off the share: the
 world `PERPETUAL World - Experimental` (4.4 GB, 842 region files across five
 dimensions) and the server's `squaremap` directory, renamed to `bolomap` and
 otherwise untouched. Run on Minecraft 26.4.1 / Fabric Loader 0.20.1 /

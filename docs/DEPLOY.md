@@ -9,14 +9,14 @@ live server.
 
 | Thing | Value |
 |---|---|
-| Panel / host | Pterodactyl Wings on VM 101, `10.64.10.21` |
+| Panel / host | Pterodactyl Wings, on a VM on the home network |
 | Minecraft | 26.4 (from the server's own log: `Loading Minecraft 26.4 with Fabric Loader 0.20.1`) |
 | Fabric API | `fabric-api-0.169.4+26.4.jar` |
 | Map mod installed | **none** |
 | Old map mod | `mods/26.3/squaremap-fabric-mc26.3-1.4.0.jar`, parked and not loaded |
 | Existing map data | `squaremap/`, 960 tiles plus `settings.json` and `markers.json` |
 | Map web port | 25567, set in `squaremap/config.yml` |
-| Public map address | `https://map.mc-survival.bolo-bois.com`, already proxied to `10.64.10.21:25567` |
+| Public map address | a subdomain, already proxied to the server's port 25567 |
 
 Because the proxy entry and the configured port already match, **no reverse
 proxy change is needed.** The public address starts working again the moment
@@ -47,7 +47,7 @@ both 26.4 and 26.4.1 against a copy of this very world.
    - `Mod 'Bolomap' (bolomap) 0.1.0-SNAPSHOT+e62cac8` in the mod list,
    - `Internal webserver running on 0.0.0.0:25567`,
    - **no** update-checker lines at all.
-6. **Check the map** at `https://map.mc-survival.bolo-bois.com`. The existing
+6. **Check the map** at its public address. The existing
    tiles are served straight away; new chunks are drawn in the background as
    players move.
 

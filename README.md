@@ -42,10 +42,10 @@ Minecraft 26.x ships Java 25 bytecode, so JDK 25 is mandatory:
 `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot`
 
 Gradle cannot run from Claude's Bash tool, and cannot run on the share at all;
-`docs/FORK.md` explains why. Build from a terminal:
+`docs/FORK.md` explains why. Build from a terminal, in the project's folder:
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File "\\10.64.10.30\shared\5 - PLAY\CLAUDE\Bolomap\tools\build-mod.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-mod.ps1
 ```
 
 The script stages the project off the share, installs the frontend
