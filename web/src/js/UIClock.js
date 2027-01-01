@@ -117,8 +117,7 @@ class UIClock {
         }
 
         const time = state.time == null ? "" : formatTime(state.time);
-        const glyph =
-            icon == null ? "" : `<span class="clock-icon" title="${LABELS[icon]}">${ICONS[icon]}</span>`;
+        const glyph = icon == null ? "" : `<span class="clock-icon" title="${LABELS[icon]}">${ICONS[icon]}</span>`;
         const html = this.html
             .replace(/{icon}/g, glyph)
             .replace(/{time}/g, time)
