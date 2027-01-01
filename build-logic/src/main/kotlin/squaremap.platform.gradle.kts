@@ -27,8 +27,19 @@ tasks {
       duplicatesStrategy = DuplicatesStrategy.INCLUDE
     }
 
+    // Bolomap: this fork is GPL-3.0-or-later, and upstream squaremap's MIT notice
+    // has to travel with the code it covers, so the jar carries both plus NOTICE.
+    // The names are suffixed because dependencies already ship a plain
+    // META-INF/LICENSE and META-INF/NOTICE, and Loom's jar nesting rejects a
+    // duplicate zip entry outright.
     from(rootProject.projectDir.resolve("LICENSE")) {
-      rename("LICENSE", "META-INF/LICENSE_${rootProject.name}")
+      rename(".*", "META-INF/LICENSE_bolomap")
+    }
+    from(rootProject.projectDir.resolve("LICENSE-squaremap")) {
+      rename(".*", "META-INF/LICENSE_${rootProject.name}")
+    }
+    from(rootProject.projectDir.resolve("NOTICE")) {
+      rename(".*", "META-INF/NOTICE_bolomap")
     }
     minimize {
       exclude { it.moduleName.contains("squaremap") }

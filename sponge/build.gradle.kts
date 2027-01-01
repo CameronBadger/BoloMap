@@ -45,7 +45,7 @@ sponge {
       name(PluginLoaders.JAVA_PLAIN)
       version("1.0")
     }
-    license("MIT")
+    license("GPL-3.0-or-later")
     entrypoint("xyz.jpenilla.squaremap.sponge.SquaremapSpongeBootstrap")
     dependency("spongeapi") {
       loadOrder(PluginDependency.LoadOrder.AFTER)

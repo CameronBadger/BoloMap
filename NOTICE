@@ -1,0 +1,45 @@
+Bolomap
+Copyright (c) 2026-2027 Cameron Badger
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. The full text is in the file LICENSE.
+
+------------------------------------------------------------------------------
+Upstream
+------------------------------------------------------------------------------
+
+Bolomap is a fork of squaremap by Jason Penilla and contributors, which in turn
+descends from Pl3xMap by William Blake Galbreath. Both are published under the
+MIT licence, which permits redistribution under the GPL and requires that the
+original copyright notice be kept. That notice is preserved verbatim in the file
+LICENSE-squaremap, and it continues to cover the upstream code in this
+repository.
+
+Anyone who would rather have the upstream code under its original permissive
+terms should take it from upstream, not from this fork:
+
+  https://github.com/jpenilla/squaremap
+
+Only the commits made in this fork are offered under the GPL.
+
+------------------------------------------------------------------------------
+Third-party components redistributed in the built mod
+------------------------------------------------------------------------------
+
+  Cloud command framework (org.incendo)                    MIT
+  Adventure, incl. adventure-platform-fabric (net.kyori)   MIT
+  fabric-permissions-api (me.lucko)                        MIT
+  GeAnTyRef (io.leangen.geantyref)                         Apache-2.0
+  Configurate (org.spongepowered)                          Apache-2.0
+  Guice (com.google.inject)                                Apache-2.0
+  Leaflet                                                  BSD-2-Clause
+  Leaflet.Ellipse by JD Fergason                           Apache-2.0
+    web/src/js/addons/Ellipse.js, header kept in the file
+  Lucide icons                                             ISC
+    source SVGs and their licence in tools/lucide/
+
+Every one of these permits redistribution as part of a GPL-3.0 work. Each keeps
+its own licence; the GPL applies to the combined program, not to these
+components taken on their own.

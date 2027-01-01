@@ -71,6 +71,7 @@ waiting to happen the next time upstream is merged.
 | `common/.../config/Messages.java` | `applyRebranding` rewrites the six renamed messages in a locale file that still holds upstream's wording | The locale file is never overwritten, so the rebrand never reached an existing install |
 | `common/.../SquaremapCommon.java` | The reload reply says Bolomap | A hardcoded string the rebrand missed |
 | `common/.../world/MapWorldInternal.java`, `common/.../render/RenderJob.java`, `common/.../render/RenderPlan.java`, `common/.../config/WorldConfig.java`, `fabric/.../listener/FabricMapUpdates.java` | A chunk the map has never drawn is queued the first time the server loads it, unless `draw-undrawn-chunks-on-load` is off | Terrain that predates the map otherwise needs a manual full or radius render |
+| `LICENSE`, `LICENSE-squaremap`, `NOTICE`, `build-logic/.../squaremap.platform.gradle.kts`, `build-logic/.../squaremap.publishing.gradle.kts`, `fabric/build.gradle.kts`, `neoforge/build.gradle.kts`, `sponge/build.gradle.kts`, `README.md` | The fork is relicensed GPL-3.0-or-later; upstream's MIT notice moved to `LICENSE-squaremap` and still ships in the jar | See "Licence, and why the relicence is allowed" below |
 
 ## Why the build is staged, and not run in place
 
@@ -808,3 +809,40 @@ in world and removed afterwards:
   a border.
 - A description on a pin, beyond its name.
 - Removing or editing a pin from the map page rather than in game.
+
+## Licence, and why the relicence is allowed
+
+Bolomap is GPL-3.0-or-later. squaremap is MIT. That direction is allowed and
+the reasoning is short:
+
+- MIT grants the right to "use, copy, modify, merge, publish, distribute,
+  sublicense" without restriction, subject to one condition: the copyright
+  notice and the permission notice must be included in all copies or
+  substantial portions. Sublicensing under stricter terms is therefore
+  permitted, and the GPL is one of those terms. The Free Software Foundation
+  lists the Expat (MIT) licence as GPL-compatible for exactly this reason.
+- The condition is met by `LICENSE-squaremap`, which holds upstream's notice
+  unaltered, and which the build copies into every jar as
+  `META-INF/LICENSE_squaremap`. `LICENSE` holds the GPL-3.0 text and goes into
+  the jar as `META-INF/LICENSE_bolomap`; `NOTICE` explains the arrangement and
+  goes in as `META-INF/NOTICE_bolomap`. The suffixes are not cosmetic: several
+  shaded dependencies already contribute a plain `META-INF/LICENSE` and
+  `META-INF/NOTICE`, and Loom's jar nesting fails the build outright on a
+  duplicate zip entry. The first attempt at this used the plain names and died
+  with `java.util.zip.ZipException: duplicate entry: META-INF/LICENSE`.
+- Nothing else in the project objects. Everything redistributed inside the
+  built mod is MIT, Apache-2.0, BSD-2-Clause or ISC, all of which combine into
+  a GPL-3.0 work. Apache-2.0 is the one that matters here: it is compatible
+  with GPL version 3 but not with version 2, which is why the choice is 3 or
+  later and never 2.
+- Relicensing does not reach backwards. The upstream code is still available
+  from upstream under MIT; this fork simply offers the combined program under
+  the GPL.
+
+The cost, which is real: an MIT project cannot take GPL code, so squaremap can
+no longer merge anything from this fork. Contributions meant for upstream have
+to be offered to them separately under MIT. Merging *from* upstream into this
+fork is unaffected and still works exactly as the rebase procedure above
+describes.
+
+None of this is legal advice; it is a reading of the licence texts.

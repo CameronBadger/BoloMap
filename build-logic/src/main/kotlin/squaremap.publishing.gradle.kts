@@ -15,7 +15,7 @@ signing {
 
 indra {
   github("jpenilla", "squaremap")
-  mitLicense()
+  gpl3OrLaterLicense()
 
   configurePublications {
     pom {

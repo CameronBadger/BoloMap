@@ -74,7 +74,7 @@ tasks.productionJar {
 }
 
 neoForgeModsToml {
-  mitLicense()
+  license = "GPL-3.0-or-later"
   issueTrackerUrl = githubUrl.map { "${it}issues/" }
   showAsResourcePack = false
   mixins("squaremap-neoforge.mixins.json")

@@ -1,7 +1,8 @@
 # Bolomap
 
 A live web map for the private Fabric server, forked from
-[squaremap](https://github.com/jpenilla/squaremap) (MIT).
+[squaremap](https://github.com/jpenilla/squaremap). squaremap is MIT licensed;
+this fork is GPL-3.0-or-later. See [Licence](#licence).
 
 Bolomap exists because upstream squaremap has no Minecraft 26.4 release and the
 version-update request has been open since 16 December 2026 with no maintainer
@@ -87,3 +88,25 @@ how to roll back.
 
 See `docs/FORK.md` for the remote layout, the rebase procedure, and every local
 change that will conflict when upstream is merged.
+
+## Licence
+
+Bolomap is licensed under the GNU General Public License, version 3 or later.
+The full text is in `LICENSE`.
+
+squaremap, the project this forked from, is MIT licensed. MIT allows the code
+to be redistributed under the GPL, on the condition that the original copyright
+notice travels with it. That notice is kept word for word in
+`LICENSE-squaremap`, and it still covers the upstream code in this repository.
+Only the commits made in this fork are offered under the GPL.
+
+Anyone who wants squaremap's code under its original permissive terms should
+take it from [upstream](https://github.com/jpenilla/squaremap), not from here.
+
+`NOTICE` lists the third-party components that ship inside the built mod, and
+the licence each of them keeps.
+
+One consequence is worth knowing before anyone sends a fix upstream: an MIT
+project cannot take GPL code, so squaremap cannot merge anything from this fork
+back in. A change meant for upstream has to be offered to them separately,
+under MIT.

@@ -60,7 +60,7 @@ fabricModJson {
   }
   environment = Environment.ANY
   mainEntrypoint("xyz.jpenilla.squaremap.fabric.SquaremapFabricInitializer")
-  mitLicense()
+  license("GPL-3.0-or-later")
   mixin("squaremap-fabric.mixins.json")
   accessWidener = "squaremap-fabric.accesswidener"
   depends("fabric-api", "*")
